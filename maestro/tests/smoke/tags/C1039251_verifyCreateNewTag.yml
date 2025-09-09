@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second in the tags smoke flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.settingsMenu}
+- tapOn: ${output.settings.tags}
+- tapOn: addButton
+- runFlow: '../../pages/tags/tag/assertCreateNewTag.yml'
+- tapOn: Close
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

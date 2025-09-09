@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+     file: '../pages/navigationMenu/scrollDown.yml'
+     env:
+       ELEMENT: ${output.dashboard.goalsCard.title}
+- tapOn:
+    id: ${output.dashboard.goalsCard.title}
+- runFlow: '../pages/savingsGoal/assertPageVisibleGoals.yml'
+# - scrollUntilVisible:
+#     element:
+#       text: "Contribute" # or any other selector
+#     direction: DOWN
+- tapOn:
+    id: "BackArrow"
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

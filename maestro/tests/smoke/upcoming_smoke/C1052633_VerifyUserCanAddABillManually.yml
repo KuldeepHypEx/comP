@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow:
+    file: '../../pages/upcoming/navigateToUpcoming.yml'
+
+- assertVisible:
+    id: ${output.upcoming.title}
+- tapOn:
+    id: ${output.upcoming.addButton}
+- tapOn: ${output.upcoming.addBillPage.addManually}
+- assertVisible: ${output.seriesOperations.createSeries.title}
+
+- runFlow:
+    file: '../../pages/seriesOperations/createASeries.yml'
+    env:
+      series_name: ${output.randomName}
+      amount: ${output.randomNumber}
+      account_name: 'JFNewCreds'
+
+- assertVisible: ${series_name}
+- tapOn: ${output.upcoming.addBillPage.close}
+- tapOn: ${output.upcoming.allRecurringTab}
+- tapOn:
+    id: ${output.upcoming.allRecurringPage.search}
+- inputText: ${series_name}
+- assertVisible:
+    id: "payee-${series_name}"
+
+ #delete series created 
+- tapOn:
+    id: "payee-${series_name}"
+- tapOn:
+    id: ${output.seriesDetails.options}
+- tapOn:
+    id: ${output.seriesDetails.optionsBottomSheet.delete}
+- tapOn: ${output.seriesDetails.delete}
+- assertNotVisible:
+    id: "payee-${series_name}"
+- tapOn: ${output.upcoming.allRecurringPage.clearSearch}
+
+#return to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_sequence
+  - qbp_businesses
+---
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- tapOn:
+    id: ${output.businesses.add}
+- assertVisible:
+          id: ${output.business.businessName}
+- assertVisible:
+          id: ${output.business.industry}
+- assertVisible:
+          id: ${output.business.businessStructure}
+- assertVisible:
+          id: ${output.business.color}
+- assertVisible:
+          id: ${output.business.email}
+#- assertVisible:
+#          id: ${output.business.phone}
+#- assertVisible:
+#      id: ${output.business.addressToggle}
+- scroll
+- assertVisible:
+          text: ${output.business.next}
+
+- tapOn:
+        text: ${output.business.close}
+- tapOn:
+     text: "Confirm"
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+
+
+

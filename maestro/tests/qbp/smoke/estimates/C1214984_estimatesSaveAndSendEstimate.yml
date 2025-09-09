@@ -1,0 +1,97 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("33 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214984-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1214984-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1214984-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1214984-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1214984-" + output.randomName,65,false,output.requestBillableItem.category)}
+onFlowComplete:
+  - evalScript: ${output.requestInvoice.deleteInvoices()}
+  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_estimate
+---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/invoices/navigateToInvoices.yml'
+
+# CREATE NEW ESTIMATE
+- tapOn: ${output.invoices.createInvoice}
+- tapOn:
+    id: ${output.invoices.createInvoiceOptions["estimate"]}
+- tapOn:
+    id: ${output.estimate.clientProject}
+- tapOn:
+    text: ${"CLIENT-C1214984-" + output.randomName}
+
+- longPressOn:
+    id: ${output.estimate.estimateNumber}
+- tapOn: 'Select All'
+- eraseText
+- inputText: ${"EST-C1214978"}  # VALIDATION OF CUSTOM ESTIMATE NUMBER
+- pressKey: Enter
+
+- tapOn:
+    text: ${output.estimate.editAddItems}
+- tapOn: "Add Item"
+- tapOn:
+    id: ${output.estimateItems.name + "0"}
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"ITEM-C1214984-" + output.randomName}
+      ID: "TRUE"
+- tapOn:
+    id: ${"ITEM-C1214984-" + output.randomName}
+- evalScript: ${ID=null}
+
+- tapOn: ${output.estimateItems.next}
+
+# SEND ESTIMATE
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.estimate.sendTo}
+- tapOn:
+    text: ${output.estimate.sendTo}
+- tapOn:
+    id: ${output.sendEstimate.email}
+- inputText: "test@yahoo.com"
+- pressKey: Enter
+- tapOn:
+    id: ${output.sendEstimate.send}
+# VERIFY ESTIMATE IS SENT
+- assertVisible: "Estimate sent"
+- runFlow: '../../../pages/invoices/navigateBackToInvoices.yml'
+# VALIDATE ESTIMATE IS CREATED
+- tapOn: ${output.invoices.estimates}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"CLIENT-C1214984-" + output.randomName}
+- assertVisible: ${"CLIENT-C1214984-" + output.randomName}
+- evalScript:  ${output.requestInvoice.findInvoicesByBusinessId(output.requestBusiness.business.id, "ESTIMATE")}
+- assertVisible:
+     id: ${"Sent-" + output.requestInvoice.invoices[0].id}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

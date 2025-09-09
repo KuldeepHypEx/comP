@@ -1,0 +1,52 @@
+appId: ${APP_ID}
+---
+
+- runScript: '../utilities/script.js'
+
+# start a goal 
+- tapOn: ${output.savingsGoal.add}
+- tapOn: ${goal_type}
+
+# give a goal name 
+- tapOn: ${output.savingsGoalOperations.create.goalName}
+- eraseText
+- inputText: ${output.randomName}
+- pressKey: "enter"
+
+# give a goal amount
+- tapOn: ${output.savingsGoalOperations.create.goalAmount}
+- inputText: ${goal_amount}
+- pressKey: "enter"
+
+# press "+" to add an account
+- tapOn: ${output.savingsGoalOperations.create.addSavedAmount}
+
+# first saved amount
+- tapOn:
+    id: "contribution-account-${index_0}"
+- tapOn:
+    text: "Manual Checkings.*"
+- pressKey: "enter"
+
+- tapOn:
+    id: "contribution-amount-${index_0}"
+- inputText: ${saved_amount_0}
+- pressKey: "enter"
+
+# press "+" to add an account
+- tapOn: ${output.savingsGoalOperations.create.addSavedAmount}
+
+# second saved amount
+- tapOn:
+    id: "contribution-account-${index_1}"
+- tapOn:
+    text: "Manual Savings.*"
+- pressKey: "enter"
+
+- tapOn:
+    id: "contribution-amount-${index_1}"
+- inputText: ${saved_amount_1}
+- pressKey: "enter"
+
+# continue with creating the account
+- tapOn: ${output.savingsGoalOperations.create.continue}

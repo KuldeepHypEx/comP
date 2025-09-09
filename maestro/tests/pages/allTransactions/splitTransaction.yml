@@ -1,0 +1,66 @@
+appId: ${APP_ID}
+---
+
+#split - can optimize code to accepts more than 2 split rows
+- runFlow:
+    when:   
+      true: ${catg == 'split'}
+    commands:
+        - tapOn:
+            id: ${output.addTransaction.splits.split}
+        - assertVisible:
+            text: ${output.splitTransaction.title}
+        - tapOn:
+            id: ${output.splitTransaction.addSplit}
+        #split 1
+        - tapOn:  
+            id: ${output.splitTransaction.category + "0"}
+        - tapOn:
+            id: ${output.addTransaction.categories.categorySearch}
+        - inputText: ${splitCatg1}
+        - pressKey: Enter
+        - tapOn: 
+            text: ${splitCatg1}
+            index: 1
+        - tapOn:
+            id: ${output.splitTransaction.splitAmount + "0"}.*
+        - inputText: ${splitAmt1}
+        - pressKey: Enter
+        #split 2
+        - tapOn: 
+            id: ${output.splitTransaction.category + "1"}
+        - tapOn:
+            id: ${output.addTransaction.categories.categorySearch}
+        - inputText: ${splitCatg2}
+        - pressKey: Enter
+        - tapOn: 
+            text: ${splitCatg2}
+            index: 1
+        - tapOn:
+            id: ${output.splitTransaction.splitAmount + "1"}.*
+        - inputText: ${splitAmt2}
+        - pressKey: Enter
+        - copyTextFrom: 
+            id: ${output.splitTransaction.leftToSplit}
+        - evalScript: ${output.temp. tempVar1 = maestro.copiedText}
+        - runFlow:
+            when:   
+              true: ${output.temp. tempVar1 != 0}
+            commands:
+                - scrollUntilVisible: 
+                    element:
+                     id: ${output.splitTransaction.leftToSplitBtn}
+                - tapOn:
+                    id: ${output.splitTransaction.leftToSplitBtn}
+                - tapOn:  
+                    id:  ${output.splitTransaction.category + "2"}
+                - tapOn:
+                    id: ${output.addTransaction.categories.categorySearch}
+                - inputText: ${leftToSplit}
+                - pressKey: Enter
+                - tapOn: 
+                    text: ${leftToSplit}
+                    index: 1
+                - tapOn:
+                    id: ${output.splitTransaction.submit}
+  

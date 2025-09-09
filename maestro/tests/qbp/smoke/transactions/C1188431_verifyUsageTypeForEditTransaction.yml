@@ -1,0 +1,71 @@
+appId: ${APP_ID}
+#jsEngine: graaljs
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("627 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1188431-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1188431-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+
+  # CREATING TRANSACTIONS
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TRANS1-C1188431-" + output.randomName,-10.45,"PENDING",{type:"UNCATEGORIZED",id:0},true,output.requestClient.client.id,output.requestBusiness.business.id)}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+
+tags:
+  - qbp_smoke
+  - qbp_transactions
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"TRANS1-C1188431-" + output.randomName}
+- tapOn:
+    text: ${"TRANS1-C1188431-" + output.randomName}
+- tapOn:
+    id: ${output.addTransaction.usageType}
+- assertVisible:
+   id: ${output.requestBusiness.business.id + "-checkbox"}
+   checked: true
+- tapOn:
+    id: "PERSONAL-row"
+- tapOn:
+    id: ${output.addTransaction.update}
+- scrollUntilVisible:
+   element:
+     text: ${"TRANS1-C1188431-" + output.randomName}
+- tapOn:
+   text: ${"TRANS1-C1188431-" + output.randomName}
+- tapOn:
+    id: ${output.addTransaction.usageType}
+- assertVisible:
+    id: "PERSONAL-checkbox"
+    checked: true
+- tapOn: "close"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          id: 'back-button'
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+         id: ${output.addTransaction.back}
+#- runFlow:
+#    file: '../../../pages/allTransactions/navigateBackToTransactions.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

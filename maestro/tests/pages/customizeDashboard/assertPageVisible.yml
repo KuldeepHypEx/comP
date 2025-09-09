@@ -1,0 +1,4 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Banking"
+- assertVisible: "pinned so that your money stays top of mind 📌"

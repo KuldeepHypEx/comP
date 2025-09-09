@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.spendingPlan}
+- tapOn: ${output.spendingPlan.plannedLabel}
+- runFlow: '../pages/plannedSpending/assertpageVisiblePlannedSpending.yml'
+- tapOn:
+    id: "header-back-button"
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

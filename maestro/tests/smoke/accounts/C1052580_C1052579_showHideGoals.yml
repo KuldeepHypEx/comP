@@ -1,0 +1,64 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1052580-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+  - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+  - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C1052580-" + output.randomName,20,5000,"SAVE_FOR_WEDDING")}
+onFlowComplete:
+  - evalScript: ${output.requestGoal.deleteGoals()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-C1052580-" + output.randomName))}
+tags:
+  - simplifi_smoke
+---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+
+# VERIFY HIDE/SHOW SAVINGS GOALS
+- tapOn:
+    text: ${output.accounts.options}
+
+# CHECKING IF SHOW SAVINGS GOALS CHECKBOX IS UNCHECKED
+- runFlow:
+    when:
+        visible:
+          id: "${output.accountsMenuOptions.showSavingsGoalsBreakdown}-unchecked"
+    commands:
+      - tapOn:
+           text: ${output.accountsMenuOptions.close}
+      - assertNotVisible: "Savings Goals: ${output.requestAccount.account.id}"
+# CHECKING IF GOALS ARE VISIBLE ON THE UI AFTER SHOW SAVINGS GOALS CHECKBOX IS CHECKED
+      - tapOn:
+          text: ${output.accounts.options}
+      - tapOn:
+          id: "${output.accountsMenuOptions.showSavingsGoalsBreakdown}-unchecked"
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertVisible: "Savings Goals: ${output.requestAccount.account.id}"
+
+- runFlow:
+    when:
+        visible:
+           id: "${output.accountsMenuOptions.showSavingsGoalsBreakdown}-checked"
+    commands:
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertVisible: "Savings Goals: ${output.requestAccount.account.id}"
+# CHECKING IF GOALS ARE NOT VISIBLE ON THE UI AFTER SHOW SAVINGS GOALS CHECKBOX IS CHECKED
+      - tapOn:
+          text: ${output.accounts.options}
+      - tapOn:
+          id: "${output.accountsMenuOptions.showSavingsGoalsBreakdown}-checked"
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertNotVisible: "Savings Goals: ${output.requestAccount.account.id}"
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+
+

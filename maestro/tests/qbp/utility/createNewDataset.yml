@@ -1,0 +1,8 @@
+appId: com.quicken.acme
+env:
+  APP_ID: com.quicken.acme
+tags:
+  - qbb_reset
+---
+- runFlow: '../../pages/loadPages.yml'
+- runScript: '../../scripts/createDatasetScript.js'

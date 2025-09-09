@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    text: ${BUSINESS_NAME + ".*"}
+- tapOn:
+    id: ${output.businessOptions.closeBusiness}
+- tapOn:
+    text: ${output.businessOptions.confirm}
+- tapOn:
+    text: ${BUSINESS_NAME + " additional actions"}
+- tapOn:
+    id: ${output.businessOptions.deleteBusiness}
+- tapOn:
+    text: ${output.businessOptions.confirm}
+
+- assertNotVisible: ${BUSINESS_NAME + ".*"}

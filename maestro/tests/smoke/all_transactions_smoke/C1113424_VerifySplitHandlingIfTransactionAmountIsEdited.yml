@@ -1,0 +1,57 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+#only works on android. Due to bug with creating split transaction, doesn't work on IOS: SIMPL-28585 
+- runScript: "../../pages/utilities/script.js"
+
+- runFlow: 
+    file: "../../pages/allTransactions/navigateToAllTransactions.yml"
+
+#create split transaction
+- runFlow:
+    file: "../../pages/allTransactions/createTransaction.yml"
+    env:
+      payee_name_search: "${output.randomName}"
+      amount: 5
+      account_name: 'ni checkings'
+      catg: 'split'
+      splitAmt1: 1
+      splitAmt2: 1
+      splitCatg1: 'Entertainment'
+      splitCatg2: 'Gifts'
+      leftToSplit: 'Groceries'
+
+#tapping on transaction and editing
+- tapOn: ${output.randomName}
+
+- tapOn: ${output.recurringSeries.seriesDetail.amount}
+- eraseText
+
+- inputText: "10"
+
+- assertVisible: "$5.00"
+
+#Clean up
+- runFlow: 
+    file: "../../pages/navigationMenu/navigateBack.yml"
+
+- scrollUntilVisible: 
+    element:
+      text: ${output.accountMenuOptions.confirmDelete}
+
+- tapOn:  ${output.accountMenuOptions.confirmDelete}
+- tapOn:  ${output.accountMenuOptions.confirmDelete}
+
+- runFlow: 
+    file: "../../pages/navigationMenu/navigateToDashboard.yml"
+
+
+
+

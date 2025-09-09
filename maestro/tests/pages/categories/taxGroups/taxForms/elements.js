@@ -1,0 +1,20 @@
+output.taxForms = {
+  forms:[{form:"Form 1040", lines:["SEP deduction, spouse","RR retirement income, self","SIMPLE contribution, self","IRA contribution, spouse"]},
+         {form:"W-2", lines:["Federal tax withheld, spouse","Soc. Sec. tax withheld, spouse","Local tax withheld, spouse","Medicare tax withheld, self","Salary or wages, self","Federal tax withheld, self"]},
+         {form:"W-2G", lines:["Federal tax withheld","State tax withheld","Gross winnings"]},
+         {form:"Schedule A", lines: ["Cash charity contributions","Tax preparation fees","Subscriptions","Investment management fees","Gambling losses"]},
+         {form:"Schedule B", lines:["TE private activity bond int.","Int. inc., taxed only by fed","Int. inc., taxed only by state"]},
+         {form:"Schedule C", lines:["Depletion","Gross receipts or sales","Meals and entertainment","Purchases, Cost of Goods"]},
+         {form:"Schedule D", lines:["ST gain/loss - security","LT gain/loss - security","ST/LT gain or loss"]},
+         {form:"Schedule E", lines:["Cleaning and maintenance","Other expenses","Commissions"]},
+         {form:"Schedule F", lines:["Custom hire income","Utilities","Total co-op. distributions","Feed purchased"]},
+         {form:"Schedule H", lines:["Cash wages paid","Federal tax withheld"]},
+         {form:"Schedule K-1", lines:["Other rental income or loss","Interest income","Dividends","Net ST capital gain or loss"]},
+         {form:"Form 2106", lines:["Special clothing expenses","Employee home office expenses","Education expenses"]},
+         {form:"Form 2441", lines:["LNP Qualifying childcare expenses","Qualifying household expenses"]},
+         {form:"Form 3903", lines:["Transport/storage of goods","Travel/lodging, except meals"]},
+         {form:"Form 4835", lines:["Interest expense, other","Chemicals","Labor hired","Conservation expenses"]},
+         {form:"Form 4952", lines:["Investment interest expense"]},
+         {form:"Form 8829", lines:["Repairs and maintenance","Rent","Utilities"]},
+         {form:"Form 8839",lines:["Adoption fees","Court costs","Attorney fees"]}]
+}

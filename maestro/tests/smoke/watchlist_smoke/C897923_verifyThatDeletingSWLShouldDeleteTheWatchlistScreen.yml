@@ -1,0 +1,25 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second in watchlist flow
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.watchlist}
+- runFlow: 
+    file: '../../pages/watchlistOperations/createPayeeWatchlist.yml'
+    env:
+      NUM_PAYEES: 2
+- tapOn: "swlCard: ${output.randomName}"
+- runFlow: '../../pages/watchlistOperations/deleteWatchlist.yml'
+- assertVisible: 
+    id: ${output.watchlist.title}
+- assertVisible:
+    id: ${output.watchlist.add}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

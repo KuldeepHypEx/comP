@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third in flow
+- tapOn: "Cash & ATM"
+- tapOn:
+    id: ${output.category.subCategorySelect}
+- tapOn:
+    id: ${output.category.subCategory.searchSubCategory}
+- inputText: "Cash & ATM"
+#  If no checkbox is not visible, that means that nothing 
+# showed up after searching "Cash & ATM"
+- assertNotVisible: ".*checkbox"
+- tapOn: ${output.category.subCategory.close}
+- tapOn: 
+    id: ${output.category.close}

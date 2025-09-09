@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_sequence
+---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+# Verifying Rows are grouped by month (Default 6 months range)
+# Calling output.utilities.formatDateToShortMonthYear subtracting months from today's date
+- evalScript: ${output.utilities.formatDateToShortMonthYear(0,0)}
+- assertVisible: ${output.utilities.date}
+- evalScript: ${output.utilities.formatDateToShortMonthYear(1,0)}
+- assertVisible: ${output.utilities.date}
+- scroll
+- evalScript: ${output.utilities.formatDateToShortMonthYear(2,0)}
+- assertVisible: ${output.utilities.date}
+- evalScript: ${output.utilities.formatDateToShortMonthYear(3,0)}
+- assertVisible: ${output.utilities.date}
+- evalScript: ${output.utilities.formatDateToShortMonthYear(4,0)}
+- assertVisible: ${output.utilities.date}
+- scroll
+- evalScript: ${output.utilities.formatDateToShortMonthYear(5,0)}
+- assertVisible: ${output.utilities.date}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

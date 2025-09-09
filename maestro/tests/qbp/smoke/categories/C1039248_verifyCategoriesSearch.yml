@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestCategory.findCategoryByName(output.randomName)}
+  - runFlow:
+      when:
+        true:  ${output.requestCategory.category.id != null}
+      commands:
+        - evalScript: ${output.requestCategory.deleteCategory(output.requestCategory.category.id)}
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+
+# Add new category passing USAGE_TYPE and INDEX to addNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+# Saving Category passing CATEGORY_NAME to saveNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/category/saveNewCategory.yml'
+    env:
+      CATEGORY_NAME: ${output.randomName}
+
+# Add new category passing USAGE_TYPE  to addNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+# Saving Category passing CATEGORY_NAME  and  SUB_CATEGORY_NAME to saveNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/category/saveNewCategory.yml'
+    env:
+      CATEGORY_NAME: ${output.tempRandomName}
+      SUB_CATEGORY_NAME: ${output.randomName}
+
+- tapOn:
+    id: ${output.categories.searchCategory}
+- inputText: ${CATEGORY_NAME}
+- assertVisible:
+   text: ${CATEGORY_NAME}
+
+- pressKey: Enter
+- tapOn:
+    text: ${output.randomName}
+
+- tapOn: ${output.category.deleteCategory}
+- tapOn: ${output.category.confirmDeleteCategory}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

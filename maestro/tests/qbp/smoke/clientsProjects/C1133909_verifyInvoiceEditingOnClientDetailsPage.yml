@@ -1,0 +1,113 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67926 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1133909-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1133909-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1133909-" + output.randomName)}
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TRANS-C1133909-",-1000,"CLEARED")}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1133909-" + output.randomName,100,false,output.requestBillableItem.category)}
+
+onFlowComplete:
+  - evalScript:  ${output.requestInvoice.findInvoicesByBusinessId(output.requestBusiness.business.id)}
+  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByBusinessID(output.requestBusiness.business.id))}
+
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1133909-" + output.randomName + ".*"}
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addItem}
+- tapOn:
+    id: ${output.billableItem.name}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: ${"EDIT ITEM-C1133909-" + output.randomName + ".*"}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn: ${"ITEM-C1133909-" + output.randomName + ".*"}
+
+- tapOn:
+    text: ${output.billableItem.addItem}
+    index: 1
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addExpense}
+- tapOn: TRANS-C1133909-.*
+- tapOn: ${output.linkedExpense.link}
+
+- scroll
+- scroll
+- scroll
+- tapOn:
+    text: ${output.clientDetails.addInvoice}
+
+- tapOn:
+    text: "Ready to Bill Items"
+
+- scroll
+- scroll
+- tapOn: ${output.invoice.saveDraft}
+
+- tapOn: ".*Draft"
+
+- tapOn:
+    id: ${output.invoiceOptions.viewInvoice}
+
+- tapOn: ${output.invoice.editAddItems}
+
+- longPressOn:
+    id: ${output.invoiceItems.quantity+"0"}
+- longPressOn:
+    id: ${output.invoiceItems.quantity+"0"}
+- tapOn: "Select All"
+- eraseText
+- inputText: "4"
+- pressKey: Enter
+- tapOn: ${output.invoiceItems.removeItem + "2"}
+
+- tapOn: ${output.invoiceItems.next}
+
+- assertVisible: ${"ITEM-C1133909-" + output.randomName}
+- assertVisible: "400.00"
+- assertNotVisible: "TRANS-C1133909-: Uncategorized"
+- scroll
+- scroll
+- tapOn: ${output.invoice.saveDraft}
+
+- assertVisible: "$400.00"
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

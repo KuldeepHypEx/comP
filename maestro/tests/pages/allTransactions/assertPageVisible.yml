@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- assertVisible: 'All Transactions Page'
+- assertVisible: "Reminders"
+- assertVisible: 'See projected cash flow'
+- assertVisible: 'Transaction Activity'
+- assertVisible:
+    id: 'ssearch-bar-field-box'
+- assertVisible: 'Filters'
+- assertVisible:
+    id: 'addButton'

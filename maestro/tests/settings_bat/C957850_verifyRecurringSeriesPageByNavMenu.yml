@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+
+- runFlow: '../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.recurringSeries}
+- runFlow: '../pages/recurringSeries/assertPageVisibleRecurringSeries.yml'
+# - tapOn:
+#     id: "BackArrow"
+
+- tapOn: "Settings, back"
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

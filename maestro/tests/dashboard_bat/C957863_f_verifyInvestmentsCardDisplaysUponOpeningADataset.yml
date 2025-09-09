@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+    file: '../pages/navigationMenu/scrollDown.yml'
+    env:
+     ELEMENT: ${output.dashboard.investmentsCard.title}
+- assertVisible: "Investments"
+#- assertVisible: "last 30 days"

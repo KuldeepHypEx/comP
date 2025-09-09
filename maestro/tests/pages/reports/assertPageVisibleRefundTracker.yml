@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Refund Tracker Page"
+- assertVisible: "Refund Tracker"
+- assertVisible: "Expected"
+- assertVisible: "Completed"
+- assertVisible: "Track a Refund"

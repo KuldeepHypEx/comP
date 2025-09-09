@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- swipe:
+      direction: DOWN
+- tapOn: ${output.navigationMenu.dashboard}

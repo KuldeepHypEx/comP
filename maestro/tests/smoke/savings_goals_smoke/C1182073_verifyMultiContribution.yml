@@ -1,0 +1,60 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+# create a goal with two "Saved So Far" contributions
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+
+- runFlow:
+    file: "../../pages/savingsGoalOperations/createGoalWithMultipleSavedSoFar.yml"
+    env:
+      goal_type: "Custom"
+      goal_amount: 500
+      
+      index_0: 0
+      saved_amount_0: 150
+
+      index_1: 1
+      saved_amount_1: 200
+
+# continue
+- tapOn: ${output.savingsGoalOperations.create.continue}
+- runFlow:
+    when:
+      true: ${target_date == 'No'}
+    commands:
+      - tapOn:
+          id: ${output.savingsGoalOperations.create.targetGoalDateToggle}
+- runFlow:
+    when:
+      true: ${monthly_contribution == 'No'}
+    commands:
+      - tapOn:
+          id: ${output.savingsGoalOperations.create.monthlyContribution}
+      - "eraseText"
+      - pressKey: "enter"
+- tapOn: ${output.savingsGoalOperations.create.createButton}
+
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/contributeToGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+
+# find out what the contribution linked account is on the BAT automation account
+
+- assertVisible: "Manual Checkings"
+
+# clean up the test
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

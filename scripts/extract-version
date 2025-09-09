@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+grep -oh "APP_VERSION: JSON.stringify('[0-9a-z\.]*" internals/webpack/* | awk -F "'" '{print $2}' > ./build/version.txt

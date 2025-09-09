@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in the tags flow (Only smoke test in the current smoke, although other tag smokes are automated)
+- runScript: "../../pages/utilities/script.js"
+- runFlow: '../../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.tags}
+- runFlow: 
+    file: '../../pages/tags/tag/createTag.yml'
+    env:
+      TAG_NAME: ${output.randomName}
+- assertVisible: '${output.randomName}.*'
+- tapOn: '${output.randomName}.*'
+- runFlow: '../../pages/tags/tag/deleteTag.yml'
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

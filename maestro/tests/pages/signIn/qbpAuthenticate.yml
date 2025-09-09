@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: 'profileDrawerButton'
+- tapOn: 'Stage'
+- tapOn:
+      id: "close-button"
+- tapOn:
+    id: 'Sign In'
+- tapOn: 'Quicken ID (email address)'
+- inputText: ${output.signIn.qbpEmail}
+- evalScript: ${output.config.userName = output.signIn.qbpEmail}
+- tapOn:
+    text: 'Password'
+    index: 0
+- inputText: ${output.signIn.qbpPassword}
+- evalScript: ${output.config.password = output.signIn.qbpPassword}
+- pressKey: Enter # Pressing the enter key works on both platforms reliably
+# - tapOn: "Sign in" # dismiss the keyboard
+# - tapOn:
+#     point: 40%,62% # tapping on the text doesn't seem to trigger the press event, must have something to do with the web view

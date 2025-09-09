@@ -1,0 +1,87 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67921 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness(output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1117702" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1117702")}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"PROJECT-C1117702"+output.randomName)}
+
+onFlowComplete:
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+      id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+# Creating transaction through UI
+- tapOn:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.addTransaction.payee}
+- tapOn:
+    id: ${output.transPayee.search}
+- inputText: ${"PAYEE-C1117702-" + output.randomName}
+- tapOn:
+    id: ${output.transPayee.save}
+- tapOn:
+    id: ${output.addTransaction.amount}
+- inputText: "1000"
+- pressKey: Enter
+- tapOn:
+    id: ${output.addTransaction.account}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"ACCOUNT-C1117702" +output.randomName}
+- tapOn: ${"ACCOUNT-C1117702" +output.randomName}
+- tapOn:
+    id: ${output.addTransaction.clientProject}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT:  ${"PROJECT-C1117702"+output.randomName}
+- tapOn: ${"PROJECT-C1117702"+output.randomName}
+- tapOn:
+    id: ${output.addTransaction.create}
+
+# VERIFYING IF CLIENT AND PROJECT SAVED IN TRANSACTION
+- evalScript: ${output.payee = "PAYEE-C1117702-" + output.randomName}
+- evalScript: ${output.requestTransaction.getTransactionByPayee(output.payee)}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT:  ${"transaction-row-" + output.requestTransaction.transaction.id}
+      ID: "TRUE"
+- tapOn:
+    id: ${"transaction-row-" + output.requestTransaction.transaction.id}
+
+- evalScript: ${ID=null}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT:  ${".*CLIENT-C1117702.*PROJECT-C1117702.*"}
+
+- assertVisible: ${".*CLIENT-C1117702.*PROJECT-C1117702.*"}
+
+- tapOn:
+    id: ${output.addTransaction.back}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+
+

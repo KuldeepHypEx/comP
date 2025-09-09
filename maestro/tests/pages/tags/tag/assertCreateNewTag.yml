@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.tag.createTitle}
+- assertVisible:
+   id: ${output.tag.create}
+   enabled: false

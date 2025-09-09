@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+-  tapOn: ${output.accounts.title}
+
+#swiping through the account checkboxes
+- swipe:
+    start: 50%, 90%
+    end: 50%, 75%
+
+#if statment because the account check box are different
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - assertVisible: "${output.randomName}"
+      
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - assertVisible: "check_box ${output.randomName}"
+
+- tapOn: "Close"

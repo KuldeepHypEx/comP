@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+---
+- runFlow: 'tests/pages/loadPages.yml'
+- runFlow: 'tests/pages/signIn/authenticate.yml'
+# GSF(Best to use Bronislavs API to make a new dataset rather than use mine)
+
+# Transactions
+- runFlow: 'tests/smoke/all_transactions_smoke/C944419_verifyUserShouldBeAbleToDoTheCategoryChangeThroughRightToLeftSwipe.yml'
+- runFlow: 'tests/smoke/all_transactions_smoke/C1023395_verifyTransactionCanBeCreated.yml'
+- runFlow: 'tests/smoke/all_transactions_smoke/C905268_verifyThatIfUserWriteSomeUniqueNameThenThePlusIconShouldGetAppearToCreateTheCategoryOnTheFly.yml'
+- runFlow: 'tests/smoke/all_transactions_smoke/C1113423_VerifyNewSplitTransactionWindowAndComponents.yml'
+
+# Watchlist
+- runFlow: 'tests/smoke/watchlist_smoke/C896579_verifyUserIsAbleToSelectMultiplePayeesAndApply.yml'
+- runFlow: 'tests/smoke/watchlist_smoke/C897923_verifyThatDeletingSWLShouldDeleteTheWatchlistScreen.yml'
+- runFlow: 'tests/smoke/watchlist_smoke/C896580_verifyUserIsAbleToSelectMultipleTagsAndApply.yml'
+- runFlow: 'tests/smoke/watchlist_smoke/C896582_verifySelectingAllChildrenCategoriesAutoSelectsTheParentCategory.yml'
+- runFlow: 'tests/smoke/watchlist_smoke/C982084_verifyL2CategoriesAreListedInEditWatchlistModal.yml'
+
+# Spending Plan
+- runFlow: 'tests/smoke/spending_plan_smoke/C936703_verifyTheMathOnSpendingPlanScreen.yml'
+- runFlow: 'tests/smoke/spending_plan_smoke/C896921_verifyTheMathOnIncomeAfterBillsAndSavingsScreen.yml'
+- runFlow: 'tests/smoke/spending_plan_smoke/C948650_verifyAddingOneTimePlannedExpenseForCurrentMonthWithoutOptionalName.yml'
+- runFlow: 'tests/smoke/spending_plan_smoke/C948664_verifyTheTotalsRecalculationOnDeletingOneTimePlannedExpense.yml'
+- runFlow: 'tests/smoke/spending_plan_smoke/C1118156_verifyRolloverWhenAddingMonthlyPlannedSpendingItem.yml'
+
+# Investments
+- runFlow: 'tests/smoke/investments_smoke/C903342_verifyTheHoldingDetailsFromInvestmentScreen.yml'
+- runFlow: 'tests/smoke/investments_smoke/C939998_verifyUserEnterAnyNameInTheSearchFieldOnPlusIconWillAppearBelowToAddThatHolding.yml'
+- runFlow: 'tests/smoke/investments_smoke/C940006_verifyThatUserShouldBeAbleAddCustomHoldingsOnInvestments.yml'
+- runFlow: 'tests/smoke/investments_smoke/C940009_verifyIfUserEditHoldingsAppShouldNavigateToTheAccountDetailsScreen.yml'
+- runFlow: 'tests/smoke/investments_smoke/C940007_verifyThatUserShouldBeAbleToDeleteTheSharesAddedUnderManualInvestmentAccount.yml'
+- runFlow: 'tests/smoke/investments_smoke/C940014_verifyThatUserShouldBeAbleEditTheCashAmount.yml'
+- runFlow: 'tests/smoke/investments_smoke/C940015_verifyThatUserShouldBeAbleToDeleteTheCashAmount.yml'
+
+# Savings Goals
+- runFlow: 'tests/smoke/savings_goals_smoke/C940019_verifyTheMonthlyContributionsSectionOnGoalDetailsScreen.yml'
+- runFlow: 'tests/smoke/savings_goals_smoke/C978821_verifyTargetDateDoesNotShowInvalidWhenNoMonthlyContributionOrTargetDateIsSet.yml'
+- runFlow: 'tests/smoke/savings_goals_smoke/C905367_verifyThatEachGoalHasContributeOption.yml'
+- runFlow: 'tests/smoke/savings_goals_smoke/C1126823_userShouldBeAbleContributeTowardAGoalFromAnInvestmentAccount.yml'
+- runFlow: 'tests/smoke/savings_goals_smoke/C948905_verifyWithdrawToSpendForGoal.yml'
+- runFlow: 'tests/smoke/savings_goals_smoke/C948906_verifyWithdrawToAnotherPurpose.yml'
+
+# Recurring Series
+- runFlow: 'tests/smoke/recurring_series_smoke/C903887_verifyThatRecurringInstancesListHaveSpecificDetailsMentionedOnTheList.yml'
+- runFlow: 'tests/smoke/recurring_series_smoke/C903890_verifyPlusIconTakesToAddBillScreen.yml'
+- runFlow: 'tests/smoke/recurring_series_smoke/C903892_verifyThatTappingOnCouldntFindAddManuallyShouldTakeTheUserToTheAddRecurringInstanceScreen.yml'
+
+# Categories
+- runFlow: 'tests/smoke/categories_smoke/C902745_verifyThatCreateCustomCategoryIsWorkingFine.yml'
+- runFlow: 'tests/smoke/categories_smoke/C902746_verifyThatDeleteCategoryWorkingFine.yml'
+- runFlow: 'tests/smoke/categories_smoke/C1052856_verifyUserIsUnableToMakeAParentCategoryASubcategoryOfItself.yml'
+- runFlow: 'tests/smoke/categories_smoke/C902749_verifyThatDuplicateNameShouldNotBeAllowedForCategory.yml'
+- runFlow: 'tests/smoke/categories_smoke/C956373_verifyUserCanReassignTransactionsToADifferentCategoryWhenDeletingACategory.yml'
+
+# Tags(others are automated but current smoke only contains one case)
+- runFlow: 'tests/smoke/tags/C902617_verifyUserCanCreateTagWithUniqueName.yml'
+
+#upcoming
+- runFlow: 'tests/smoke/upcoming_smoke/C1052633_VerifyUserCanAddABillManually.yml'
+- runFlow: 'tests/smoke/upcoming_smoke/C941805_verifyEndSeriesOptionForASeries.yml'
+- runFlow: 'tests/smoke/upcoming_smoke/C941806_VerifyOptionsMenuFromViewSeriesScreen.yml'

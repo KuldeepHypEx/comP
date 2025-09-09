@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second in flow
+# uses category made in previous fow called ${output.randomName}
+- tapOn: ${output.randomName}
+- tapOn: ${output.category.deleteCategory}
+- tapOn: ${output.category.confirmDeleteCategory}
+- assertNotVisible: ${output.randomName}

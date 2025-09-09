@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67937 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1058928-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+  - evalScript: ${output.requestBusiness.deleteBusinesses([output.requestBusiness.business.id])}
+
+tags:
+  - qbp_sequence
+---
+
+# Step 1: Navigate to Reports → Taxes
+- runFlow: ../../../pages/reports/taxes/navigateToTaxesReport.yml
+
+# Step 2: Open Edit Business modal
+- tapOn:
+      text: "Edit business"
+
+# Step 3: Validate Edit Business modal opened
+- assertVisible: Edit Business
+
+# Step 4: Edit Business Name (erase + enter new)
+- doubleTapOn:
+    id: ${output.business.businessName}
+- eraseText
+- inputText: ${"BUSINESS-C1058928-" + output.randomName + "!"}
+- pressKey: Enter
+
+# Step 5: Tap Update
+- scrollUntilVisible:
+    element:
+      text: ${output.business.update}
+- tapOn:
+      text: ${output.business.update}
+
+# Step 6: Reopen and validate edited name
+- tapOn:
+      text: "Edit business"
+- runFlow: 
+    file: '../../../pages/businesses/business/validateSavedBusiness.yml'
+    env:
+      BUSINESS_NAME: ${"BUSINESS-C1058928-" + output.randomName + "!"}
+      UPDATE: ${output.business.update}
+- tapOn:
+      text: ${output.business.update}
+
+# Step 7: Back to Dashboard
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

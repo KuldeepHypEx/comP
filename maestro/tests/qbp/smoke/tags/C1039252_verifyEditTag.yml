@@ -1,0 +1,45 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_smoke
+  - qbp_tags
+---
+- runFlow: '../../../pages/tags/navigateToTags.yml'
+
+- runFlow:
+    file: '../../../pages/tags/tag/createTag.yml'
+    env:
+      TAG_NAME: ${"C1039252"}
+
+- assertVisible: ${"C1039252.*"}
+- tapOn: ${"C1039252.*"}
+
+- runFlow:
+    file: '../../../pages/tags/tag/editTag.yml'
+    env:
+      TAG_NAME: ${"C1039252" + "1"}
+
+
+
+#- pressKey: Enter
+
+- assertVisible: ${"C1039252.*"}
+
+- tapOn:  # Selecting updated tag
+    text: ${"C1039252.*"}
+#    index: 1
+
+- runFlow:
+    file: '../../../pages/tags/tag/deleteTag.yml'
+
+- tapOn:
+    id: ${output.tags.search}
+
+- inputText: ${"C1039252"} # Updated tag
+
+- assertVisible: "Tag Not Found"
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

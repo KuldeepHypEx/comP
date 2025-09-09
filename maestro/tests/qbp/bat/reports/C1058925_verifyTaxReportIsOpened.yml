@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+    - qbp_bat
+---
+- runFlow: '../../../pages/reports/taxes/navigateToTaxesReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- assertVisible:
+    text: ${output.taxesReport.title}
+- assertVisible: "Personal"
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

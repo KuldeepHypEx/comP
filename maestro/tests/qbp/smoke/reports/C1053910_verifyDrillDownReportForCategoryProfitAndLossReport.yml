@@ -1,0 +1,155 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67941 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053910 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053910 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY-C1053910 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053910 " + output.randomName,-1001,"PENDING",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.createCategory("INCOME","CATEGORY1-C1053910 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE1-C1053910 " + output.randomName, 30,"PENDING",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+
+onFlowComplete:
+  - evalScript: ${output.requestCategory.deleteCategory()}
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- assertVisible: "-$971.00"  # Total Net Income (Upper left corner)
+
+# VALIDATING DATE EXPENSE AND NET INCOME (MONTHLY ROW).
+- evalScript: ${output.utilities.formatDateToShortMonthYear(0,0)}
+- assertVisible: ${output.utilities.date}
+- assertVisible: "$30.00"       # Income
+- assertVisible: "$1,001.00"   # Expense
+- assertVisible:
+           text: "-$971.00"  # Net Income
+           index: 1
+
+# NAVIGATING TO MONTHLY DETAIL PAGE
+- tapOn: "$30.00"
+
+- assertVisible: ${output.utilities.date}
+- assertVisible: "-$971.00"  # Net Income
+
+- assertVisible:            # Income group
+    text: "$30.00"
+    index: 0
+
+- assertVisible:           # Expense group
+    text: "$1,001.00"
+    index: 0
+
+- assertVisible: ${"INCOME","CATEGORY1-C1053910 - " + output.randomName}
+- assertVisible:          # Business Income Category
+    text: "$30.00"
+    index: 1
+
+- assertVisible: ${"CATEGORY-C1053910 - " + output.randomName}
+- assertVisible:
+    text: "$1,001.00"   # "CATEGORY-C1053910 - " + output.randomName
+    index: 1
+
+- assertVisible: "Total Income"
+- assertVisible:       # Total Income
+    text: "$30.00"
+    index: 2
+
+- assertVisible: "Total Expense"
+- assertVisible:      # Total Expense
+    text: "$1,001.00"
+    index: 2
+
+
+# NAVIGATING TO TRANSACTION PAGE "CATEGORY-C1053910 - " + output.randomName CATEGORY
+- tapOn:
+    text: "$1,001.00"
+    index: 1
+
+- assertVisible: ${"CATEGORY-C1053910 - " + output.randomName}
+- assertVisible:
+    id: ${"txnsplit-item-row-"+ output.requestTransaction.transactions[0].id}
+- assertVisible:
+    id: ${output.requestTransaction.transactions[0].id + "--1001.00"}
+- assertVisible:
+    id: ${output.requestTransaction.transactions[0].id + "-CATEGORY-C1053910 - " + output.randomName}
+# NAVIGATING TO TRANSACTION DETAIL PAGE
+- tapOn:
+    id: ${output.requestTransaction.transactions[0].id + "--1001.00"}
+
+- assertVisible: ${"PAYEE-C1053910 " + output.randomName}
+- assertVisible: "1001.00"
+- assertVisible: ${"CATEGORY-C1053910 - " + output.randomName}
+- tapOn:
+    id: ${output.addTransaction.usageType}
+- assertVisible: ${"BUSINESS-C1053910 - " + output.randomName + ".*"} # Usage type
+- tapOn: "Close"
+
+- tapOn:
+    id: "backButton"
+
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+
+# NAVIGATING TO TRANSACTION PAGE BUSINESS INCOME CATEGORY
+- tapOn:          # Business Income Category
+    text: "$30.00"
+
+
+- assertVisible:
+    id: ${"row-title-" + output.requestCategory.categories[1].id} # ${output.requestTransaction.transactions[1].id + "-PAYEE1-C1053910" + output.randomName}
+
+- tapOn:
+    id: ${"row-title-" + output.requestCategory.categories[1].id}
+
+- assertVisible:
+    id: ${output.requestTransaction.transactions[1].id + "-+30.00"}
+- assertVisible:
+    id: ${output.requestTransaction.transactions[1].id + "-CATEGORY1-C1053910 - " + output.randomName}
+
+# NAVIGATING TO TRANSACTION DETAIL PAGE
+- tapOn:
+    id: ${output.requestTransaction.transactions[1].id + "-+30.00"}
+- assertVisible: ${"PAYEE1-C1053910 " + output.randomName}
+- assertVisible: "30.00"
+- assertVisible: ${"CATEGORY1-C1053910 - " + output.randomName}
+- tapOn:
+    id: ${output.addTransaction.usageType}
+- assertVisible: ${"BUSINESS-C1053910 - " + output.randomName + ".*"} # Usage type
+- tapOn: "Close"
+
+- tapOn:
+    id: "backButton"
+
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: 'Available'
+- assertVisible:
+    id: 'Spent'
+- assertVisible:
+    id: 'Left To Save'
+- assertVisible:
+    id: 'Target'
+- assertVisible:
+    id: 'Target Date'

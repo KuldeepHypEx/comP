@@ -1,0 +1,35 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67912 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1112298" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestAccessToken.getAccessToken()}
+  - evalScript:  ${output.requestDataset.getAllDataset()}
+  - evalScript:  ${output.requestClient.findClientByName("COMPANY-C1112298-" + output.randomName)}
+  - evalScript:  ${output.requestClient.deleteClient([output.requestClient.client.id])}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- runFlow:
+      file: '../../../pages/clientsProjects/clients/addClient.yml'
+      env:
+          FIRST_NAME: "BRONISLAV"
+          LAST_NAME: "NOVAK"
+          COMPANY_NAME: ${"COMPANY-C1112298-" + output.randomName}
+
+- assertVisible: ${"COMPANY-C1112298-.*"}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

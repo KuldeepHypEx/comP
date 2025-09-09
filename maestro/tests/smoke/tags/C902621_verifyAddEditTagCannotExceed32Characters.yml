@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+---
+# Fourth in tag flow. Finishes by going back to dashboard
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.settingsMenu}
+- tapOn: ${output.settings.tags}
+
+- tapOn: "addButton"
+- inputText: "111111111111111111111111111111112"
+- tapOn: "Create"
+- assertVisible: "^11111111111111111111111111111111.*$"
+- assertNotVisible: "^111111111111111111111111111111112.*$"
+- tapOn: "^11111111111111111111111111111111.*$"
+- inputText: "2"
+- assertVisible:
+   id: ${output.tag.update}
+   enabled: false 
+- tapOn: "Delete tag"
+- tapOn: "Delete"
+- tapOn: "Settings, back"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

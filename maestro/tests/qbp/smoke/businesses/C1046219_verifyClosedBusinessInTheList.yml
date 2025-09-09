@@ -1,0 +1,29 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    # Creating new business
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.address.setAddress("6798 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    - evalScript: ${output.randomName = output.utilities.createRandomName()}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1046219-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+    - evalScript: ${output.requestBusiness.closeBusiness(output.requestBusiness.business.id)}
+
+onFlowComplete:
+    - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - qbp_sequence
+    - qbp_businesses
+---
+
+# Navigating to Businesses and selecting close business
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- scrollUntilVisible:
+      element:
+          text: ${"BUSINESS-C1046219-" + output.randomName}
+- assertVisible: ".*Closed.*"
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

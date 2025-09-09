@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.seriesOperations.createSeries.title}
+- assertVisible: 
+    id: ${output.seriesOperations.account}
+- assertVisible: 
+    id: ${output.seriesOperations.amount}
+- assertVisible: ${output.seriesOperations.frequency}
+- scroll
+- assertVisible: 
+    id: ${output.seriesOperations.category}
+- assertVisible: 
+    id: ${output.seriesOperations.tags}

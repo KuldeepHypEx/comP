@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.spendingPlan.pageTitle}
+- assertVisible: ${output.spendingPlan.dateLabel}
+- assertVisible: ${output.spendingPlan.prevMonth}
+- assertVisible: ${output.spendingPlan.nextMonth}
+- assertVisible:
+    id: ${output.spendingPlan.leftToSpend}
+- assertVisible: ${output.spendingPlan.incomeLabel}
+- assertVisible: ${output.spendingPlan.plannedLabel}
+- assertVisible: ${output.spendingPlan.otherLabel}

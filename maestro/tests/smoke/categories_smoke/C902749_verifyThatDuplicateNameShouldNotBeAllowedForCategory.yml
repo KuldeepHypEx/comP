@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fourth in flow
+# Check that creating a category with a already used name displays "not allowed" text
+- tapOn:
+    id: ${output.categories.addButton}
+- tapOn:
+    id: ${output.category.categoryName}
+- inputText: ' AUTo & trAnSPort '
+- assertVisible: "Name cannot be same as another category with same parent"
+- tapOn: 
+    id: ${output.category.close}
+
+# Check that editing a category with a already used name displays "not allowed" text
+
+- tapOn: "Car Insurance"
+- tapOn:
+    id: ${output.category.categoryName}
+# erase text command is flaky on ios, below 3 commands erase text
+- longPressOn: 
+    id: ${output.category.categoryName}
+- tapOn: 'Select All'
+- eraseText
+- inputText: " Car WASh "
+- assertVisible: "Name cannot be same as another category with same parent"
+- tapOn: 
+    id: ${output.category.close}

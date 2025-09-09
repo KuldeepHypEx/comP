@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- swipe:
+    from:
+      text: "Refund Tracker"
+    direction: "DOWN"
+- tapOn: ${output.navigationMenu.reports}
+- tapOn: ${output.navigationMenu.dashboard}

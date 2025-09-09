@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+    file: '../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.dashboard.achievementsCard.title}
+
+- tapOn: ${output.dashboard.achievementsCard.title}
+- assertVisible: 'Up next'
+- assertVisible: 'Prepped for Prosperity'
+- tapOn: 'Go back'

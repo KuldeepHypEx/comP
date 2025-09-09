@@ -1,0 +1,77 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating client and project
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67929 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1134274-" +output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR",
+      "bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1134274-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1134274-" + output.randomName)}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"PROJECT-C1134274")}
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TRANS-C1134274-" + output.randomName,
+      -1000,"PENDING",output.requestBillableItem.category,true)}
+
+onFlowComplete:
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+# Navigating to projects page
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1134274-" + output.randomName + ".*"}
+- scroll
+- tapOn: "PROJECT-C1134274.*"
+- scroll
+- tapOn: ${output.clientDetails.addExpense}
+- tapOn: TRANS-C1134274-.*
+- tapOn: ${output.linkedExpense.link}
+- swipe:
+    direction: DOWN
+- assertVisible:   # READY TO BILL
+    text: "$1,000.00"
+    index: 0
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } #Android
+    commands:
+      - assertVisible:  # EXPENSES
+          text: "$1,000.00"
+          index: 1
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } #Android
+    commands:
+      - assertVisible:  # EXPENSES
+          text: "EXPENSES $1,000.00"
+- scroll
+- assertVisible: "1 transaction • $1,000.00"
+- assertVisible: ${"TRANS-C1134274-" + output.randomName}
+- assertVisible: "Advertising"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/clientDetails/navigateBackToClient.yml'
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,44 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First of spending plan to execute
+- runScript: '../../pages/utilities/script.js'
+- runFlow: '../../pages/spendingPlan/navigateToSpendingPlan.yml'
+# Stores all numbers into temp variables
+- copyTextFrom: 
+    id: ${output.spendingPlan.leftToSpend}
+- evalScript: ${output.temp.tempVar1 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBillsAmount}
+- evalScript: ${output.temp.tempVar2 = maestro.copiedText}
+- copyTextFrom: 
+    id:  ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar3 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.otherAmount}
+- evalScript: ${output.temp.tempVar4 = maestro.copiedText}
+# Converts values into doubles
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar1
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar2
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar3
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar4
+# Checks if left to spend amount is the sum of the 3 other amounts
+- assertTrue: ${output.temp.tempVar1 == (output.temp.tempVar2 + output.temp.tempVar3 + output.temp.tempVar4).toFixed(2)}

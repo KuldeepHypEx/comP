@@ -1,0 +1,79 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${GSF == null}
+    commands:
+        - tapOn:
+             id: ${output.businesses.add}
+
+- runFlow:
+      when:
+          true: ${BUSINESS_NAME != null }
+      commands:
+        - tapOn:
+            id: ${output.business.businessName}
+        - inputText: ${BUSINESS_NAME}
+- runFlow:
+      when:
+          true: ${INDUSTRY != null }
+      commands:
+        - tapOn:
+            id: ${output.business.industry}
+        - tapOn:
+            id: ${INDUSTRY}
+- runFlow:
+    when:
+      true: ${BUSINESS_STRUCTURE != null }
+    commands:
+      - tapOn:
+          id: ${output.business.businessStructure}
+      - tapOn:
+          id: ${BUSINESS_STRUCTURE}
+- runFlow:
+    when:
+      true: ${COLOR != null }
+    commands:
+      - tapOn:
+          id: ${output.business.color}
+      - tapOn:
+          id: ${COLOR}
+- runFlow:
+    when:
+      true: ${EMAIL != null }
+    commands:
+      - tapOn:
+          id: ${output.business.email}
+      - inputText: ${EMAIL}
+      - pressKey: Enter
+- runFlow:
+    when:
+      true: ${PHONE != null }
+    commands:
+      - tapOn:
+          id: ${output.business.phone}
+      - inputText: ${PHONE}
+      - pressKey: Enter
+
+
+- copyTextFrom:
+    id: ${output.business.industry}
+- evalScript: ${output.objBusiness.industry = maestro.copiedText}
+
+- scroll
+
+- tapOn: ${output.business.next}
+- runFlow:
+    when:
+      true: ${TAX_FORM != null }
+    commands:
+      - tapOn:
+          id: ${output.business.taxForm}
+      - inputText: ${TAX_FORM}
+
+
+
+- tapOn: ${output.business.confirm}
+
+#- evalScript: ${output.objBusiness.industry = INDUSTRY, output.objBusiness.businessStructure = businessStructure}
+#    businessName: ""

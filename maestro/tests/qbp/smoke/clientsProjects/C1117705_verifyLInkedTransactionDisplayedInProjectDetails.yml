@@ -1,0 +1,95 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67923 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1117705-"+output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1117705-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1117705-" + output.randomName)}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"PROJECT-C1117705-" + output.randomName)}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+# Creating transaction through UI
+- tapOn:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.addTransaction.payee}
+- tapOn:
+    id: ${output.transPayee.search}
+- inputText: "PAYEE-C1117705"
+- tapOn:
+    id: ${output.transPayee.save}
+- tapOn:
+    id: ${output.addTransaction.amount}
+- inputText: "1000"
+- pressKey: Enter
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.addTransaction.account}
+      ID: "TRUE"
+- tapOn:
+    id: ${output.addTransaction.account}
+- tapOn: ${"ACCOUNT-C1117705-" +output.randomName}
+- tapOn:
+    id: ${output.addTransaction.clientProject}
+- evalScript: ${ID=null}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"PROJECT-C1117705-" + output.randomName + ".*"}
+- tapOn: ${"PROJECT-C1117705-" + output.randomName + ".*"}
+- tapOn:
+    id: ${output.addTransaction.create}
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT:  ${"CLIENT-C1117705-" + output.randomName + ".*"}
+- tapOn: ${"CLIENT-C1117705-" + output.randomName + ".*"}
+
+- scroll
+
+- tapOn: ${"PROJECT-C1117705-" + output.randomName + ".*"}
+- scroll
+- scroll
+ # VERIFYING IF TRANSACTION IS VISIBLE IN EXPENSES SECTION
+- assertVisible: Expenses.*1 transaction.*
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/clientDetails/navigateBackToClient.yml'
+#- extendedWaitUntil:
+#    visible: "Clients"
+#    timeout: 10000
+
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: "Clients"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

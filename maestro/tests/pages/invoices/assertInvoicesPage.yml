@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: ${output.invoices.title}
+- assertVisible:
+    text: ${output.invoices.unpaid}
+- assertVisible:
+    text: ${output.invoices.drafts}
+- assertVisible:
+    text: ${output.invoices.paid}

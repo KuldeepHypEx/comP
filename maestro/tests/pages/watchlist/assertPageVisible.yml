@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: 'addButton'
+- assertVisible: 'Watchlist Page'
+- assertVisible: 'Watchlists'
+- assertVisible: 'These are the items you are tracking.'
+- assertVisible: 'swlCard: .*'

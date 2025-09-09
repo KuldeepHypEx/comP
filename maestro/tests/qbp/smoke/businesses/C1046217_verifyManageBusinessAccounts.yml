@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING NEW BUSINESS
+  - evalScript: ${output.address.setAddress("6796 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1046217-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+  - qbp_businesses
+---
+
+# Navigating to Businesses and selecting manage accounts
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1046217-" + output.randomName}
+- scroll
+- assertVisible: ${"BUSINESS-C1046217-" + output.randomName}
+- tapOn:
+    text: ${"BUSINESS-C1046217-" + output.randomName + " " + output.businesses.threedots}
+- tapOn:
+    id: ${output.businessOptions.manageBusinessAccounts}
+
+- assertVisible:
+      text: ${output.accounts.title}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: 'Navigate up'
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+          text: 'Back'
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+

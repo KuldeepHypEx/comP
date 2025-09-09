@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+- assertVisible: "search"
+- assertVisible: "Auto & Transport"
+- assertVisible: "Car Insurance"
+- assertVisible: "Dining & Drinks"
+- assertVisible: "Bars"
+- assertVisible:
+    id: "addButton"
+- assertVisible: "Categories"

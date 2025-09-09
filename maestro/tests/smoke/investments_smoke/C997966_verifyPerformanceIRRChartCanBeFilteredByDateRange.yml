@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+# get to performance --> filter with IRR --> open time frame to chose from 
+- runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
+- tapOn: ${output.investmentPerformance.defaultMenu.twr}
+- tapOn: ${output.investmentPerformance.defaultMenu.irr}
+- tapOn: ${output.investmentPerformance.defaultMenu.lastMonth}
+- tapOn: "Last week"
+
+# ensure you are able to see the change in timeframe
+- assertVisible: "Last week"
+
+# go back to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

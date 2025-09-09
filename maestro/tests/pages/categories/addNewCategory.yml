@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.categories.addButton}
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } #Android
+    commands:
+      - tapOn:
+         text: ${USAGE_TYPE}
+         index: ${INDEX} #1:Business 2:Personal
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } #IOS
+    commands:
+      - tapOn:
+          text: ${USAGE_TYPE}

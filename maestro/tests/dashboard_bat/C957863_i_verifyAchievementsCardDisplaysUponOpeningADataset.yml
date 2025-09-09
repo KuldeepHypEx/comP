@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+   file: '../pages/navigationMenu/scrollDown.yml'
+   env:
+     ELEMENT: ${output.dashboard.achievementsCard.title}
+- assertVisible: '^Collected.*'
+- assertVisible: 'Recently Earned'
+- assertVisible: 'Up Next'

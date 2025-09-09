@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: 'Bills & Income Page'
+- assertVisible:
+    id: 'addButton'
+- assertVisible: 'Overview'
+- tapOn: 'calendar_month'
+- assertVisible: 'Next'

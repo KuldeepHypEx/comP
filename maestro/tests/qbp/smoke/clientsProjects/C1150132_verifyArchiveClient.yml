@@ -1,0 +1,72 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating new Client
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67930 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1150132-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1150132-" + output.randomName)}
+
+onFlowComplete:
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+      id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1150132-" + output.randomName + ".*"}
+
+- tapOn:
+    id: ${output.clientDetails.threeDotMenu}
+- tapOn:
+    id: ${output.clientOptions.archiveClient}
+
+- runFlow:
+      when:
+          true: ${APP_ID == "com.quicken.Acme" } # IOS
+      commands:
+        - runFlow:
+              file: '../../../pages/navigationMenu/scrollDown.yml'
+              env:
+                ELEMENT: "Archive Client"
+        - tapOn:
+           text: "Archive Client"
+
+- runFlow:
+      when:
+          true: ${APP_ID == "com.quicken.acme" } # ANDROID
+      commands:
+        - runFlow:
+            file: '../../../pages/navigationMenu/scrollDown.yml'
+            env:
+              ELEMENT: "Archive Client"
+        - tapOn:
+            text: "Archive Client"
+            index: 1
+
+
+- runFlow:
+   file: '../../../pages/navigationMenu/scrollDown.yml'
+   env:
+     ELEMENT:  ${"CLIENT-C1150132-" + output.randomName + ".*"}
+
+- tapOn: ${"CLIENT-C1150132-" + output.randomName + ".*"}
+- assertVisible:
+    id: ${output.clientOptions.unarchiveClient}
+
+- tapOn:
+    id: ${output.clientOptions.unarchiveClient}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+
+
+

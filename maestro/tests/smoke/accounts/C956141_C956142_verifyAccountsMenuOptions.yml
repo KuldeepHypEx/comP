@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+tags:
+  - simplifi_smoke
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+# VERIFY ACCOUNTS MENU OPTIONS
+- tapOn:
+    text: ${output.accounts.options}
+- assertVisible:
+    id: ${output.accountsMenuOptions.showSavingsGoalsBreakdown}
+- assertVisible:
+    id: ${output.accountsMenuOptions.showClosedAccount}
+- assertVisible:
+    id: ${output.accountsMenuOptions.balanceWithPending}
+- assertVisible:
+    id: ${output.accountsMenuOptions.bankBalance}
+
+# VERIFY BANK BALANCE
+- tapOn:
+    id: ${output.accountsMenuOptions.bankBalance}
+- swipe:
+    direction: "UP"
+- assertVisible: "Bank balance"
+
+# VERIFY BALANCE WITH PENDING
+- tapOn:
+    text: ${output.accounts.options}
+- tapOn:
+    id: ${output.accountsMenuOptions.balanceWithPending}
+- swipe:
+    direction: "UP"
+- assertVisible: "Balance with pending"
+
+

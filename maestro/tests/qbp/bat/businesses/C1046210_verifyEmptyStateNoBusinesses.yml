@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+    - qbp_bat
+---
+- runFlow: '../../../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: Businesses
+- assertVisible: "Enter your business information
+
+    \ to easily track your transactions and
+
+    \ stay organized for tax season."
+- assertVisible: "+ Add a business"
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

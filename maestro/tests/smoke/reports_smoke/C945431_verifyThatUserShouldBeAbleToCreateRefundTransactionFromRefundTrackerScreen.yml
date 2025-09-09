@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.reports}
+- runFlow: '../pages/navigationMenu/scrollToRefundTracker.yml'
+- tapOn: "Refund Tracker"
+- runFlow: '../pages/reports/assertPageVisibleRefundTracker.yml'
+- tapOn: "Track a Refund"
+- runFlow: '../pages/reports/refundTracker/makeRefund.yml'
+- assertVisible: "payee : Ace Hardware"
+- assertVisible: "amount : +$5.00"
+- tapOn: "payee : Ace Hardware"
+- tapOn: "textButton"
+- swipe:
+    direction: "UP"
+- tapOn: "Delete"
+- tapOn: "Delete"
+- tapOn: ${output.navigationMenu.menuIcon}
+- runFlow: '../pages/navigationMenu/navigateToDashboardFromRefundTracker.yml'

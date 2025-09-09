@@ -1,0 +1,49 @@
+// prettier-ignore
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@react-native/typescript-config" /* Recommended React Native TSConfig base */,
+  "exclude": ["ios", "@quicken-com", "quicken-com.react", "Simplifi.xcarchive"],
+  "compilerOptions": {
+    /* Visit https://aka.ms/tsconfig.json to read more about this file */
+    /* Completeness */
+    // See: https://github.com/tsconfig/bases/blob/main/bases/react-native.json
+    //      we have added more libs to support the intl api
+    "target": "esnext",
+    "types": ["node", "react-native", "jest"],
+    "module": "esnext",
+    "baseUrl": "./",
+    "checkJs": false,
+    "jsx": "react-jsx",
+    "paths": {
+      "shared/*": ["./shared/*"],
+      "Config/*": ["./shared/mobile/Config/*"],
+      "Data/*": ["./shared/mobile/Data/*"],
+      "Layouts/*": ["./shared/mobile/Layouts/*"],
+      "Utils/*": ["./shared/mobile/Utils/*"],
+      "Components/*": ["./shared/mobile/Components/*"],
+      "data/*": ["./src/data/*"],
+      "components/*": ["./src/components/*"],
+      "__mocks__/*": ["./__mocks__/*"],
+      "src/*": ["./src/*"],
+      "colors": ["./src/colors/index.d.ts"],
+      "colors/resolveColor": [
+        "./src/colors/resolveColor.ios",
+        "./src/colors/resolveColor.android"
+      ],
+      "colors/*": ["./src/colors/*"],
+      "assets": ["./src/assets"],
+      "configs/*": ["./src/configs/*"],
+      "constants": ["./src/constants/index.js"],
+      "hooks/*": ["./src/hooks/*"],
+      "strings": ["./src/localized/strings"],
+      "isAcme/*": ["./src/isAcme/*"],
+      "store": ["./src/store"],
+      "persistor/*": ["./src/persistor/*"],
+      "themes": ["./src/themes"],
+      "themes/*": ["./src/themes/*"],
+      "utils/*": ["./src/utils/*"],
+      "views/*": ["./src/views/*", "./shared/mobile/Views/*"],
+      "forms/*": ["./src/forms/*"]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+    - qbp_smoke_obsolete
+---
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+
+- tapOn:
+    id: ${output.businesses.add}
+
+- scroll
+
+- tapOn:
+    id: ${output.business.addressToggle}
+
+- runFlow:
+      file: '../../../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: "Enter street address"
+
+- assertVisible:
+    id: ${output.business.address.streetAddress2}
+- assertVisible:
+    id: ${output.business.address.city}
+- assertVisible:
+    id: ${output.business.address.state}
+- assertVisible:
+    id: ${output.business.address.zipCode}
+
+- tapOn:
+    text: ${output.business.goBack}
+- tapOn:
+    text: ${output.business.confirm}
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

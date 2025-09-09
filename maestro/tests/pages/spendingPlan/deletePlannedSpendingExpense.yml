@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+# Start on planned spending page
+# Parameters: expense_type: 'one-time' or 'monthly' (currently only supports one-time)
+# Parameters: expense_name, optional parameter
+- runFlow:
+    when:
+      true: ${expense_type == 'one-time'}
+    commands:
+      - tapOn: ${expense_name}
+      - tapOn: 
+          id: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.options}
+      - tapOn: 
+          id: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.oneTimeExpense.delete}
+      - tapOn: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.oneTimeExpense.confirmDelete}

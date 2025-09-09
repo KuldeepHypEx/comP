@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67915 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1112302-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1112302-" + output.randomName)}
+
+onFlowComplete:
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1112302-" + output.randomName + ".*"}
+
+- assertVisible: ${".*" + "CLIENT-C1112302-" + output.randomName + ".*"}
+- assertVisible:
+     id: ${output.clientDetails.unbilled}
+- assertVisible:
+    id: ${output.clientDetails.unpaid}
+- assertVisible: "Easily track all client work you plan to invoice"
+- assertVisible: "Track goods, services, and expenses related to a single project"
+- assertVisible: ${output.clientDetails.addItem}
+
+- scroll
+
+- assertVisible: ${output.clientDetails.addExpense}
+#- assertVisible: "Projects, Track items in a single project"
+- assertVisible: ${output.clientDetails.addProject}
+#- assertVisible: "Track items in a single project"
+- scroll
+
+- assertVisible: ${output.clientDetails.addInvoice}
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

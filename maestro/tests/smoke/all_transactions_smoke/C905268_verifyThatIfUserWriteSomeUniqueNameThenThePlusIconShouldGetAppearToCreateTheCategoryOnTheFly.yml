@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third in flow
+- tapOn:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.addTransaction.category}
+- tapOn:
+    id: ${output.addTransaction.categories.categorySearch}
+- inputText: "Toll"
+# ability to create new category should exist since "Toll" isn't a category
+- assertVisible:
+    id: ${output.addTransaction.categories.createSearchCategory}
+- inputText: "s"
+# ability to create new category should not exist since "Tolls" is a category
+- assertNotVisible:
+    id: ${output.addTransaction.categories.createSearchCategory}
+- tapOn: ${output.addTransaction.categories.back}
+- tapOn:
+    id: ${output.addTransaction.back}
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,78 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67944 Maestro Ave", "Suite 7", "Sunnyvale", "CA", "94086")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1058927-" + output.randomName, "RENTAL_PROPERTY", "SOLE_PROPRIETOR", "bizColor2", output.address, "qa-c1058927-" + output.randomName + "@testmail.com")}
+
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK", "ACCOUNT-C1058927-" + output.randomName, "CHECKING", "BUSINESS", output.requestBusiness.business.id, 1000000, "2024-09-03")}
+  - evalScript: ${output.accountId = output.requestAccount.account.id}
+
+  # CREATING TRANSACTION 1: CATEGORY (ADVERTISING)
+  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW", output.accountId, "PAYEE-C1058927-Advertising-" + output.randomName, -1000, "CLEARED", output.requestBillableItem.category, true, "", output.requestBusiness.business.id, [], output.utilities.getDateMinusDays(1))}
+
+  # CREATING TRANSACTION 2: CATEGORY (BUSINESS INCOME)
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW", output.accountId, "PAYEE-C1058927-Income-" + output.randomName, 6000, "CLEARED", output.requestBillableItem.category, true, "", output.requestBusiness.business.id, [], output.utilities.getDateMinusDays(1))}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestAccount.deleteAccounts([output.accountId])}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+
+tags:
+  - qbp_sequence
+---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+# Step 1: Navigate to Reports > Taxes
+- runFlow: '../../../pages/reports/taxes/navigateToTaxesReport.yml'
+
+# Step 2: Scroll to our business
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1058927-" + output.randomName}
+- tapOn:
+    text: ${"BUSINESS-C1058927-" + output.randomName}
+
+# Step 3: Assert Income, Deductable Expenses and Total
+- assertVisible: "$6,000.00"            
+- assertVisible: "$1,000.00"            
+- assertVisible: "$5,000.00" 
+
+# Step 4: Drill-down into Income and assert it
+- tapOn:
+    text: "Rents received"
+- assertVisible: "Rents received"
+- assertVisible: "$6,000.00"
+- assertVisible: "Business Income"
+
+- runFlow: '../../../pages/navigationMenu/navigateBack.yml' 
+
+# Step 5: Drill-down into Expense and assert it
+- tapOn:
+    text: "Advertising"
+- assertVisible:
+    text: "Advertising"
+- assertVisible: "$1,000.00"             
+- assertVisible: "Advertising"  
+
+- runFlow: '../../../pages/navigationMenu/navigateBack.yml' 
+
+# Step 6: Return to Taxes -> Dashboard
+- runFlow: "../../../pages/reports/taxes/navigateBackToTaxesReport.yml"     
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+
+
+
+

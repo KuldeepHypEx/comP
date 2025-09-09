@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript:  ${output.requestAccount.getAccountsByName("431 31st Ave")}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.accountIds)}
+tags:
+  - simplifi_smoke
+---
+- runFlow: '../../pages/accounts/navigateToAccounts.yml'
+# CREATE ZILLOW ASSET ACCOUNT
+- tapOn:
+    id: ${output.accounts.addAccount}
+- tapOn:
+    text: ${output.addAccounts.addAsset}
+- tapOn:
+    text: ${output.trackAssets.realEstate}
+- tapOn:
+    id: ${output.addRealEstate.search}
+- inputText: "431 31st ave San Francisco CA 94121"
+- pressKey: Enter
+- tapOn:
+    id: "431 31st ave San Francisco CA 94121-0"
+- tapOn:
+    text: "Continue"
+- tapOn:
+    text: ${output.realEstateConfirm.confirm}
+- tapOn:
+    text: "Dismiss"
+
+# VERIFY DATE RANGE
+- runFlow:
+    file: '../../pages/settings/navigateBackToSettings.yml'
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+- runFlow:
+    file: '../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "431 31st Ave"
+- tapOn:
+    text: "431 31st Ave"
+
+- assertVisible: "Last 3 months"
+- runFlow: '../../pages/accounts/navigateBackToAccounts.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

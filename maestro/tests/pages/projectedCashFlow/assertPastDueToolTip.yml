@@ -1,0 +1,5 @@
+appId: ${APP_ID}
+---
+- assertVisible: "After Past due"
+- assertVisible: "This calculation includes the Past due items that affect this account's balance. Tap below to resolve them."
+- assertVisible: "Resolve Past Due"

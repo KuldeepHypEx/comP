@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.clients.addButton}
+- tapOn:
+    id: ${output.client.firstName}
+- inputText: ${FIRST_NAME}
+- tapOn:
+    id: ${output.client.lastName}
+- inputText: ${LAST_NAME}
+- tapOn:
+    id: ${output.client.businessName}
+- inputText: ${COMPANY_NAME}
+- tapOn:
+    text: ${output.client.create}

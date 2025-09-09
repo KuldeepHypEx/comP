@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+# Start on details page of holding you want to delete
+# CAN BE USED ON CASH AS WELL
+- tapOn: ${output.investments.holdingsTab.options}
+- tapOn: ${output.investments.holdingsTab.optionsBottomSheet.delete}
+- tapOn: ${output.investmentsOperations.delete.deleteButton}
+- tapOn: ${output.investmentsOperations.delete.confirmDeleteButton}

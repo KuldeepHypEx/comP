@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First test in flow
+- runFlow: '../../pages/upcoming/navigateToUpcoming.yml'
+- tapOn:
+    id: ${output.upcoming.addButton}
+- tapOn: ${output.upcoming.addBillPage.addManually}
+- tapOn: ${output.seriesOperations.change}
+- tapOn:
+    id: ${output.seriesOperations.frequencyOptions.selectFreq}
+- assertVisible: "One-time payment"
+- assertVisible: "Every week"
+- assertVisible: "Every year"
+- assertVisible: "Twice a month"
+- assertVisible: "Every quarter"
+- assertVisible: "Every X days"
+- assertVisible: "Every X weeks"
+- assertVisible: "Every X months"
+- assertVisible: "Every X years"
+- assertVisible: "Multiple fixed dates"
+- tapOn: ${output.seriesOperations.frequencyOptions.closeSelectFreq}
+- tapOn:
+    id: ${output.seriesOperations.frequencyOptions.close}
+- tapOn:
+    id: ${output.seriesOperations.back}
+- tapOn:
+    id: ${output.upcoming.addBillPage.close}

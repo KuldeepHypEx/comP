@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- scrollUntilVisible:
+    direction: DOWN
+    centerElement: true
+    element:
+      text: ${output.dashboard.watchlistCard.title}
+      index: 0
+- assertVisible: '12 month'
+- assertVisible: '^12 month: \$.*'
+- assertVisible: 'Year to date'
+- assertVisible: 'Year to date: \$.*'
+- assertVisible: 'Monthly average'
+- assertVisible: 'Yearly Total'
+- assertVisible: 'This month'
+- assertVisible: 'Spent so far'
+- assertVisible: '^Spent so far: \$.*'
+- assertVisible: 'Projected'
+- assertVisible: '^Projected: \$.*'
+- runFlow:
+    when:
+      visible: 'Target'
+    commands:
+        - assertVisible: '^Target: \$.*'

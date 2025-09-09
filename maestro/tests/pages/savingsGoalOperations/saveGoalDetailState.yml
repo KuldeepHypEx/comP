@@ -1,0 +1,15 @@
+appId: ${APP_ID}
+---
+# run utilities/element.js beforehand so that you can access temp variables
+- copyTextFrom: 
+    id: ${output.savingsGoal.goalDetailsPage.saved}
+- evalScript: ${output.temp.tempVar1 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.savingsGoal.goalDetailsPage.available}
+- evalScript: ${output.temp.tempVar2 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.savingsGoal.goalDetailsPage.spent}
+- evalScript: ${output.temp.tempVar3 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.savingsGoal.goalDetailsPage.leftToSave}
+- evalScript: ${output.temp.tempVar4 = maestro.copiedText}

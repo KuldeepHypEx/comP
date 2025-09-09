@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+---
+# Start on add expense page
+# Parameters: expense_type: 'one-time' or 'monthly'
+# Parameters: expense_name, optional parameter
+# Parameters: category (pick one thats already visible without scrolling)
+# Parameters: planned_amount
+
+- runFlow:
+    when:
+      true: ${expense_type == 'one-time'}
+    commands:
+      - tapOn: ${output.spendingPlan.plannedSpending.addExpense.oneTime}
+- runFlow:
+    when:
+      true: ${expense_type == 'monthly'}
+    commands:
+      - tapOn: 
+          id: ${output.spendingPlan.plannedSpending.addExpense.monthlyExpenseBtn}
+- runFlow:
+    when:
+      true: ${expense_name != null}
+    commands: 
+      - tapOn: ${output.spendingPlan.plannedSpending.addExpense.expenseName}
+      - inputText: ${expense_name}
+      - pressKey: Enter
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.addExpense.category}
+
+#category (pick one thats already visible without scrolling)
+- runFlow:
+    when:
+      true: ${category != null}
+    commands:
+      - tapOn: "${category}.*"
+# search for category
+- runFlow:
+    when:
+      true: ${catgSearch != null}
+    commands:
+      - tapOn: 
+          id: ${output.spendingPlan.plannedSpending.addExpense.categorySearch}
+      - inputText: ${catgSearch}
+      - pressKey: Enter
+      - tapOn: 
+          text: ${catgSearch} Select ${catgSearch}
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.addExpense.amount}
+- inputText: ${planned_amount}
+- pressKey: Enter
+- runFlow: 
+    when:
+      true: ${rollover == 'enable'}
+    commands:
+      - tapOn: 
+          id: ${output.spendingPlan.plannedSpending.addExpense.rolloverToggle}
+          delay: 500
+      - assertVisible: 'Rollover start date'
+     # - assertVisible: ${output.currentMonth} ${output.currentYear}       year output prints floating value. Need to optimize later
+
+- tapOn: ${output.spendingPlan.plannedSpending.addExpense.create}

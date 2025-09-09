@@ -1,0 +1,72 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+- tapOn: ${output.transactions.filters}
+
+# Calling filterTransaction.yml and passing Categories as a filter
+- runFlow:
+    file: '../../../pages/allTransactions/filterTransactions.yml'
+    env:
+      FILTER_BY_CATEGORIES: "TRUE"
+
+- tapOn:
+    id: ${output.transactionFilter.search}
+
+- pressKey: Enter
+
+- tapOn:
+    text: "Advertising.*"
+
+- tapOn:
+   text:  "Consulting Income.*"
+
+- tapOn:
+    text: "Other Income.*"
+
+- assertVisible: "3 Selected.*"
+
+- tapOn:
+    text: "3 Selected.*"
+
+- assertVisible:
+      id: "Advertising-chip"
+- assertVisible:
+      id: "Consulting Income-chip"
+- assertVisible:
+      id: "Other Income-chip"
+
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # Android
+    commands:
+      - tapOn:  # Removing Advertising from filter
+          text: "cancel"
+          index: 0
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: # Removing Advertising from filter
+          text: "Advertising Close"
+
+- assertNotVisible:
+    id: "Advertising-chip"
+
+- assertVisible: "2 Selected.*"
+
+- tapOn:
+    id: ${output.transactionFilter.close}
+
+- tapOn:
+    text: ${output.transactionsFilter.close}
+
+- runFlow:
+    file: '../../../pages/navigationMenu/navigateToDashboard.yml'

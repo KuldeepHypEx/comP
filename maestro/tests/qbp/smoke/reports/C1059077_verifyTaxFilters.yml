@@ -1,0 +1,215 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+#  CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67944 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Vacation")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+  # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE 1, TAG: VACATION, ACCOUNT: ACCOUNT 1, BUSINESS: BUSINESS 1
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 1",-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+
+  ############################################################################################################################
+
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 2","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.findCategoryByName("Car Wash")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Reimbursable")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+  # CREATING TRANSACTION WITH CATEGORY: CAR WASH, PAYEE: PAYEE 2, TAG: REIMBURSABLE, ACCOUNT: ACCOUNT 2, BUSINESS: BUSINESS 1
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 2",-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+
+  ##########################################################################################################################
+
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 3","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Tax Related")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+  # CREATING TRANSACTION WITH CATEGORY: BUSINESS INCOME, PAYEE: PAYEE 3, TAG: TAX RELATED, ACCOUNT: ACCOUNT 3, BUSINESS: BUSINESS 1
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 3",6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+
+  ########################################################################################################################
+
+onFlowComplete:
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.accountIds)}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/taxes/navigateToTaxesReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- tapOn:
+   id: "BUSINESS 1 Schedule E"
+
+# VERIFY DATA
+- assertVisible: "$6,000.00" # INCOME
+- assertVisible: "$1,500.00" # EXPENSE
+- assertVisible: "$4,500.00" # NET INCOME
+- assertVisible:
+    text: "Rents received $6,000.00"
+- assertVisible:
+    text: "Advertising $1,000.00"
+- assertVisible: 
+    text: "Auto expense $500.00"
+
+# APPLY CATEGORY FILTER
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn: ${output.taxesFilters.categories}
+
+- tapOn:
+    id: ${output.taxesReportFilterCategories.search}
+- inputText: "Advertising"
+- pressKey: Enter
+- assertVisible: "^Business:Advertising.*"
+
+- tapOn:
+    text: "^Business:Advertising.*"
+
+- tapOn:
+    text: ${output.taxesReportFilterCategories.apply}
+
+- tapOn:
+    text: ${output.taxesFilters.showResults}
+
+- assertVisible: "$1,000.00"  # DEDUCTIBLE EXPENSE
+
+- assertVisible: "-$1,000.00" # TOTAL (Income minus Expenses)
+
+- assertVisible:
+    text: "Advertising $1,000.00"
+
+# APPLY PAYEES FILTER
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.reset}
+
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.payees}
+
+- tapOn:
+    text: "^PAYEE 2.*"
+
+- tapOn:
+    text: ${output.taxesReportFilterPayees.apply}
+
+- tapOn:
+    text: ${output.taxesFilters.showResults}
+
+- assertVisible:   # DEDUCTIBLE EXPENSE
+   text: "$500.00"
+   index: 0
+
+- assertVisible:   # TOTAL (Income minus Expenses)
+    text: "$500.00"
+    index: 1
+
+- assertVisible:
+    text: "Auto expense $500.00"
+
+
+# APPLY TAGS FILTER
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.reset}
+
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.tags}
+
+- tapOn:
+    text: "^Tax Related.*"
+
+- tapOn:
+    text: ${output.taxesReportFilterTags.apply}
+
+- tapOn:
+    text: ${output.taxesFilters.showResults}
+
+- assertVisible:      # DEDUCTIBLE EXPENSE
+    text: "$6,000.00"
+    index: 0
+
+- assertVisible:     # TOTAL (Income minus Expenses)
+    text: "$6,000.00"
+    index: 1
+
+- assertVisible:
+    text: "Rents received $6,000.00"
+
+# APPLY ACCOUNTS FILTER
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.reset}
+
+- tapOn:
+    text: ${output.taxesReportsBusinessDetails.filters}
+
+- tapOn:
+    text: ${output.taxesFilters.accounts}
+
+- tapOn:
+    text: "^ACCOUNT 2.*"
+
+- tapOn:
+    text: "^ACCOUNT 3.*"
+
+- tapOn:
+    text: "Apply"
+
+- tapOn:
+    text: ${output.taxesFilters.showResults}
+
+- assertVisible: "$6,000.00"  # INCOME
+
+- assertVisible: "$500.00"  # DEDUCTIBLE EXPENSE
+
+- assertVisible: "$5,500.00" # TOTAL Income minus Expenses
+
+- assertVisible:
+    text: "Rents received $6,000.00"
+- assertVisible:
+    text: "Auto expense $500.00"
+
+- runFlow:
+    file: '../../../pages/reports/taxes/navigateBackToTaxesReport.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+

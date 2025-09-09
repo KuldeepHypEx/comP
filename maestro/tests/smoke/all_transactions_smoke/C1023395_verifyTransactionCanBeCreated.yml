@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second in flow
+- runScript: '../../pages/utilities/script.js'
+- runFlow:
+    file: '../../pages/allTransactions/createTransaction.yml'
+    env:
+      payee_name: 'Ace Hardware'
+      account_name: "connected_checking"
+- tapOn: "Ace Hardware"
+# verifying correct amount was saved
+- copyTextFrom:
+    id: "amount-field"
+- evalScript: ${(Math.floor(output.randomNumber)).toFixed(2) == maestro.copiedText}
+# deleting created transaction
+- scrollUntilVisible: 
+    element: "Delete"
+- tapOn: ${output.transactions.transactionDetails.delete}
+- tapOn: ${output.transactions.transactionDetails.deleteConfirm}

@@ -1,0 +1,21 @@
+[
+  [
+    "maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C895966_verifyPageDisplaysAfterAccountsCardClick.yml",
+    "maestro/tests/dashboard_bat/C977296_verifyPageDisplaysAfterRecentSpendingCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_c_verifyUpcomingCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977297_verifyPageDisplaysAfterUpcomingCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_d_verifySpendingPlanCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977298_verifyPageDisplaysAfterSpendingPlanCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_e_verifyWatchlistCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977299_verifyPageDisplaysAfterWatchlistCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_f_verifyInvestmentsCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977300_verifyPageDisplaysAfterInvestmentsCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_g_verifyTopSpendingThisMonthCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977301_verifyPageDisplaysAfterTopSpendingThisMonthCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_h_verifyGoalsCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977302_verifyPageDisplaysAfterGoalsCardClick.yml",
+    "maestro/tests/dashboard_bat/C957863_i_verifyAchievementsCardDisplaysUponOpeningADataset.yml",
+    "maestro/tests/dashboard_bat/C977303_verifyPageDisplaysAfterAchievementsCardClick.yml"
+  ]
+]

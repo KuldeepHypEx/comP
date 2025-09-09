@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- tapOn: 
+     id: ${output.tags.add}
+- runFlow:
+       file: "assertCreateNewTag.yml"
+- tapOn:
+     id: ${output.tag.tagName}
+- inputText: ${TAG_NAME}
+- tapOn:
+     id: ${output.tag.create}

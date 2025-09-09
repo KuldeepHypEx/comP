@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+      file: '../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: ${output.dashboard.spendingPlanCard.title}
+- tapOn: ${output.dashboard.spendingPlanCard.title}
+- runFlow: '../pages/spendingPlan/assertPageVisible.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

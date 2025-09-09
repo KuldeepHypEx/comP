@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow:
+    file: '../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ID: "true"
+      ELEMENT: ${output.dashboard.upcomingTxn.id}
+- tapOn:
+        id: ${output.dashboard.upcomingTxn.id}
+- runFlow: '../../pages/dashboard/assertReminderOptionsMenu.yml'
+
+
+

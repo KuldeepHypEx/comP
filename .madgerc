@@ -1,0 +1,11 @@
+{
+	"detectiveOptions": {
+		"ts": {
+			"skipTypeImports": true,
+			"skipAsyncImports": true
+		},
+		"tsx": {
+		  "skipAsyncImports": true
+		}
+	}
+}

@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+- assertVisible: "addButton"
+- assertVisible: "Advertising"
+- assertVisible: "Business Income"
+- assertVisible: "Schedule C: Other business income"
+- assertVisible: "Consulting Income"
+- assertVisible: "Schedule C: Gross receipts or sales"
+- assertVisible: "Car & Truck"
+- assertVisible: search

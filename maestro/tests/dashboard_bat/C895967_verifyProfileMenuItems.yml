@@ -1,0 +1,32 @@
+appId: ${APP_ID}
+
+---
+- runFlow: '../pages/loadPages.yml'
+- tapOn: ${output.profile.profileIcon}
+# - runFlow: 'pages/profile/assertPageVisible.yml'
+- tapOn: ${output.profile.achievements}
+# - runFlow: 'pages/profile/assertPageVisibleAchievements.yml'
+- tapOn: ${output.profile.goBack}
+- tapOn: ${output.profile.profileIcon}
+- tapOn: ${output.profile.community}
+- tapOn: ${output.profile.goBack}
+- tapOn: ${output.profile.profileIcon}
+- tapOn: ${output.profile.legal}
+- tapOn:
+    id: ${output.profile.acknowledgements}
+- tapOn:
+    id: ${output.profile.backArrow}
+- tapOn:
+    id: ${output.profile.licenseAgreement}
+- tapOn:
+    id: ${output.profile.backArrow}
+- tapOn:
+    id: ${output.profile.privacy}
+- tapOn:
+    id: ${output.profile.backArrow}
+- tapOn: ${output.profile.goBack}
+- tapOn: ${output.profile.profileIcon}
+- tapOn: ${output.profile.deleteQuickenId}
+- tapOn: ${output.profile.goBack}
+
+

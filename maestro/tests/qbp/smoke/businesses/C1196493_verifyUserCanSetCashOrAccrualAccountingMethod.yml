@@ -1,0 +1,65 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestBusiness.getBusinessByName("BUSINESS-C1046212-" + output.randomName)}
+  - evalScript: ${output.requestBusiness.deleteBusinesses([output.requestBusiness.business.id])}
+
+tags:
+  - qbp_sequence
+  - qbp_businesses
+---
+# Step 1: Navigate to business section
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+
+# Step 2: Create a new business
+- runFlow: 
+    file: '../../../pages/businesses/business/addBusiness.yml'
+    env:
+      BUSINESS_NAME: ${"BUSINESS-C1046212-" + output.randomName}
+      INDUSTRY: ${output.business.industries.consultingContracting}
+      BUSINESS_STRUCTURE: ${output.business.businessStructures.soleProprietor}
+      COLOR: ${output.business.colors.salad}
+      ACCOUNTING_TYPE: ${output.business.accountingType.accrual}
+      EMAIL: ${output.randomName + "@yahoo.com"}
+
+# Step 3: Assert created business appears in the list
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"BUSINESS-C1046212-" + output.randomName}
+- assertVisible: ${"BUSINESS-C1046212-" + output.randomName}
+
+# Step 4: Scroll to business, open 3-dot menu, tap Edit
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1046212-" + output.randomName}
+- assertVisible: ${"BUSINESS-C1046212-" + output.randomName}
+- tapOn:
+    text: ${"BUSINESS-C1046212-" + output.randomName + " " + output.businesses.threedots}
+- tapOn:
+    id: ${output.businessOptions.editBusiness}
+
+# Step 5: Validate the Accounting Method and Tooltip
+- runFlow: 
+    file: '../../../pages/businesses/business/validateSavedBusiness.yml'
+    env:
+      ACCOUNTING_TYPE: ${output.business.accountingType.accrual}
+      ACCOUNTING_INFO: ${output.business.accountingInfo}
+
+- tapOn: ${output.business.update}
+
+# Step 6: Reconfirm business visible in list
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1046212-" + output.randomName}
+- assertVisible: ${"BUSINESS-C1046212-" + output.randomName}
+
+# Step 7: Navidate back to the dashboard
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

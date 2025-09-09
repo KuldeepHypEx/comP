@@ -1,0 +1,131 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATE CATEGORY
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE", "EDITCATEGORY","BUSINESS",0,"")}
+onFlowComplete:
+  - evalScript: ${output.requestCategory.deleteCategory()}
+
+
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+
+- tapOn:
+    id: ${output.categories.searchCategory}
+- inputText: "EDITCATEGORY"
+- pressKey: Enter
+- assertVisible:
+    text:  "EDITCATEGORY"
+    index: 1
+- tapOn:
+    text:  "EDITCATEGORY"
+    index: 1
+- pressKey: Enter
+
+# EDITING CATEGORY
+- tapOn:
+    id: ${output.category.categoryName}
+- longPressOn:
+    id: ${output.category.categoryName}
+- longPressOn:
+    id: ${output.category.categoryName}
+- tapOn: "Select All"
+- eraseText
+- inputText: "UPDATED CATEGORY NAME"
+- pressKey: Enter
+
+# SETTING SUBCATEGORY.
+- evalScript: ${output.requestCategory.findCategoryByName("EDITCATEGORY")}
+- tapOn:
+    id: ${output.category.subCategorySelect}
+- tapOn:
+    id: ${output.category.subCategory.searchSubCategory}
+- inputText: "Advertising"
+- pressKey: Enter
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - assertVisible:
+          text: "Advertising.*"
+      - tapOn:
+          text: "Advertising Tax related" #${SUB_CATEGORY_NAME}.*
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - assertVisible:
+          id: ${output.requestCategory.category.id + "-checkbox"}
+          index: 0
+      - tapOn:
+          id: ${output.requestCategory.category.id + "-checkbox"}
+          index: 0
+- pressKey: Enter
+
+# SETTING TAX INFORMATION
+- tapOn:
+    text: ${output.category.taxInfo}
+- tapOn:
+    text: "Select tax groups"
+- tapOn:
+    text: ${output.taxGroups.businessSCorp}
+- tapOn:
+    text: ${output.taxGroups.update}
+
+- tapOn:
+    id: ${output.taxInfo.formBusinessSCorp}
+- tapOn:
+    text: ${output.taxForms.forms[0].form}
+- tapOn:
+    id: ${output.taxInfo.lineBusinessSCorp}
+- tapOn:
+    text: ${output.taxForms.forms[0].lines[0]}
+
+# SAVING CHANGES
+- tapOn:
+    text: ${output.taxInfo.update}
+- tapOn: ${output.category.update}
+
+# SEARCHING FOR UPDATED CATEGORY
+- tapOn:
+    id: ${output.categories.searchCategory}
+- longPressOn:
+    id: ${output.categories.searchCategory}
+- longPressOn:
+    id: ${output.categories.searchCategory}
+- tapOn: "Select All"
+- eraseText
+- inputText: "UPDATED CATEGORY NAME"
+- pressKey: Enter
+- assertVisible:
+    text: ${"UPDATED CATEGORY NAME.*"}
+- tapOn:
+   text: "UPDATED CATEGORY NAME.*"
+   index: 1
+
+# VERIFYING UPDATED DATA
+- assertVisible: "UPDATED CATEGORY NAME"
+- assertVisible: "Advertising"
+- assertVisible: "Business S Corp"
+- assertVisible: "Form 1040"
+- assertVisible: "SEP deduction, spouse"
+
+# NAVIGATING BACK TO DASHBOARD
+- tapOn:
+    id: ${output.category.close}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+

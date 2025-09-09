@@ -1,0 +1,44 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_regression
+
+---
+
+- runScript: '../../pages/utilities/script.js'
+
+- runFlow: '../../pages/investments/navigateToInvestmentPage.yml'
+
+- runFlow: '../../pages/investments/createManualAccount.yml'
+
+#checking assertion
+
+- runFlow: '../../pages/accounts/assertAccountInDropdownMenu.yml'
+
+-  tapOn: ${output.accounts.addAccount}
+
+-  assertVisible: 
+    id: ${output.investments.addBottomSheet.addFi}
+
+- assertVisible:
+    id: ${output.investments.addBottomSheet.addHoldings}
+
+- assertVisible:
+    id: ${output.investments.addBottomSheet.addCash}
+
+
+#clean up
+-  tapOn: 
+    id: ${output.investments.addBottomSheet.addFi}
+
+- tapOn:
+    id: ${output.addAccounts.close}
+
+- runFlow: '../../pages/investments/deleteManualAccount.yml'
+
+#back to dashboard
+- runFlow: '../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

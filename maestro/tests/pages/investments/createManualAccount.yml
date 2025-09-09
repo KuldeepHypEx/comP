@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+---
+#scripts need to be ran
+#creating account from investments page
+-  tapOn: ${output.accounts.addAccount}
+-  tapOn: ${output.addAccounts.addManual}
+
+- assertVisible: "Popular financial institutions"
+
+#see if this is different.
+- tapOn:
+    text: "Add account"
+    index: 1
+-  tapOn:
+    id: ${output.account.accountName}
+-  inputText: "${output.randomName}"
+- pressKey: Enter
+-  tapOn: 
+    id: ${output.account.accountType}
+
+
+#swiping the bottom option menu that pops up when trying to create an account
+#has to use swipe, is a work around scroll until visible.
+#swipes enough until brokerage is visible
+- swipe:
+    start: 50%, 90%
+    end: 50%, 65%
+
+-  tapOn:
+    id: ${output.account.accountTypes.brokerage}
+-  tapOn: ${output.account.confirm}

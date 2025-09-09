@@ -1,0 +1,53 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third flow to execute
+# Doesn't delete one time planned expense
+- runScript: '../../pages/utilities/script.js'
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar1 = maestro.copiedText}
+- tapOn: ${output.spendingPlan.plannedLabel}
+- tapOn: 
+    id: ${output.spendingPlan.plannedSpending.add}
+# Creates one time planned spending for Car Insurance
+- runFlow:
+    file: '../../pages/spendingPlan/createPlannedSpendingExpense.yml'
+    env:
+        expense_type: 'one-time'
+        category: 'Car Insurance'
+        planned_amount: ${output.randomNumber}
+- assertVisible: Car Insurance
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.back}
+# Stores new planned amount in temp variable
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar2 = maestro.copiedText}
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar1
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar2
+# Checks that new planned amount changed correctly after creating one time expense
+- assertTrue: ${output.temp.tempVar2 == (output.temp.tempVar1 - output.randomNumber).toFixed(2)}
+- tapOn: ${output.spendingPlan.nextMonth}
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar3 = maestro.copiedText}
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar3
+# Checks that next month's planned amount isn't changed by adding one time expense
+- assertTrue: ${output.temp.tempVar1 == output.temp.tempVar3}
+- tapOn: ${output.spendingPlan.prevMonth}

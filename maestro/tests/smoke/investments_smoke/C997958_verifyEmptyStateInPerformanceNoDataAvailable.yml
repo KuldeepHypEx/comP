@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+  
+tags:
+    - simplifi_smoke
+
+---
+# Manual Brokerage should have no holdings
+
+# get to performance --> filter with IRR --> open all accounts 
+- runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
+- tapOn: ${output.investmentPerformance.defaultMenu.twr}
+- tapOn: ${output.investmentPerformance.defaultMenu.irr}
+- tapOn: ${output.investmentPerformance.AllAccounts}
+
+# unselect all accounts (default is all accounts)
+- runFlow:
+   when:
+     true: ${APP_ID == "com.quicken.acme"} # ANDROID
+   commands:
+     - tapOn: ${output.investmentPerformance.AllAccounts}
+
+- runFlow:
+   when:
+     true: ${APP_ID == "com.quicken.Acme"} # IOS
+   commands:
+     - tapOn: ${output.investmentPerformance.checkboxAccount}
+
+# select which account you want to display
+- tapOn:
+    text: ".*Manual IRA"
+    index: 0
+    
+# once you get the error message you can navigate back to menu
+- tapOn: ${output.investmentPerformance.applyButton}
+- assertVisible: 
+    text: "No IRR performances for the selected time range.\n\\ Try a different date range."
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

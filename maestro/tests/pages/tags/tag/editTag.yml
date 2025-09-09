@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- eraseText
+- tapOn:
+     id: ${output.tag.tagName}
+- inputText: ${TAG_NAME}
+- evalScript: ${output.randomName = TAG_NAME}
+- tapOn:
+     id: ${output.tag.update}
+
+
+

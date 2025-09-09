@@ -1,0 +1,8 @@
+appId: com.quicken.Acme
+env:
+  APP_ID: com.quicken.Acme
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow: "common-smoke.yml"

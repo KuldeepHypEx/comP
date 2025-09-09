@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third in watchlist flow
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.watchlist}
+- runFlow: 
+    file: '../../pages/watchlistOperations/createTagWatchlist.yml'
+    env:
+      NUM_TAGS: 2
+- tapOn: "swlCard: ${output.randomName}"
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.edit}
+- tapOn: 
+    id: ${output.watchlist.watchlistDetailsPage.editBottomSheet.edit}
+- assertVisible: "^.*House.*$"
+- assertVisible: "^.*Buy a car.*$"
+- tapOn: 
+    id: ${output.watchlistOperations.edit.cancel}
+- runFlow: '../../pages/watchlistOperations/deleteWatchlist.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

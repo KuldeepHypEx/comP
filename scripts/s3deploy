@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+
+unset AWS_ACCESS_KEY_ID
+unset AWS_SECRET_ACCESS_KEY
+unset AWS_ACCOUNT_ALIAS
+
+set -e
+
+# get temporary session variables
+export AWS_BUCKET_DEV=app-$1.quickencs.com
+export AWS_BUCKET_PRE=pre-app.quicken.com
+export AWS_BUCKET_PROD=app.quicken.com
+
+# Get credentials environment (either dev or prod)
+if [ "$1" == "prod" ] || [ "$1" == "pre" ]; then
+    credEnv='prod'
+else
+    credEnv='dev'
+fi
+
+if [ -z "${JENKINS_DEPLOY}" ]; then
+  ./scripts/get-temp-variables $1 $credEnv
+  source "/tmp/temp-credentials-${credEnv}"
+  source "/tmp/temp-variables-${credEnv}"
+else
+  echo "Jenkins temp variables selected"
+  ./scripts/get-jenkins-temp-variables $1 $credEnv
+  source "/tmp/temp-credentials-${credEnv}"
+  source "/tmp/temp-variables-${credEnv}"
+fi
+
+# Version to backup and deploy
+set +e
+version=`cat ./build/version.txt 2>/dev/null`
+set -e
+
+echo Backing up and deploying build version $version to S3 $1 environment
+
+backupDir="backup_$version"
+backupDir+=$(date +"_%Y-%m-%d-%H:%M:%S")
+
+echo Creating backup folder backups/$backupDir in bucket $AWS_BUCKET
+
+aws s3api put-object --bucket ${AWS_BUCKET} --key backups/${backupDir}/
+
+echo Uploading build files to backups/${backupDir} folder
+
+aws s3 cp ./build/ s3://$AWS_BUCKET/backups/$backupDir --recursive
+
+echo Uploading current build to S3 $1 environment
+
+aws s3 cp ./build/ s3://${AWS_BUCKET}/ --recursive --cache-control max-age=31536000 --acl public-read --exclude "index.html" --exclude "sw.js"
+aws s3 cp ./build/index.html s3://${AWS_BUCKET}/index.html --metadata-directive REPLACE --cache-control max-age=0,no-cache,no-store,must-revalidate --content-type text/html --acl public-read
+aws s3 cp ./build/sw.js s3://${AWS_BUCKET}/sw.js --metadata-directive REPLACE --cache-control max-age=0,no-cache,no-store,must-revalidate --content-type application/javascript --acl public-read

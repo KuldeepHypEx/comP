@@ -1,0 +1,12 @@
+
+appId: ${APP_ID}
+---
+- assertVisible: "Recurring Page"
+- assertVisible: "addButton"
+- assertVisible: "search"
+- assertVisible: "All Active"
+- assertVisible: "Income"
+- assertVisible: "Bills"
+- assertVisible: "Subscriptions"
+- assertVisible: "Options"
+

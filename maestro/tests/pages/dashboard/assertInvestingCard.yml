@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Investing"
+- assertVisible: "Brokerage balance is .*"
+- assertVisible: "Brokerage"
+- assertVisible: "Retirement balance is .*"
+- assertVisible: "Retirement"
+- assertVisible: "Other Investments balance is .*"
+- assertVisible: "Other Investments"

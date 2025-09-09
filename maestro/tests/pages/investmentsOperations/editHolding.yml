@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+---
+# Start on details page for holding, will end on same page
+# parameters: new_share_qty: Leave empty if you don't want to change
+# new_price_per_share: Leave empty if you don't want to change
+
+- tapOn: ${output.investments.holdingsTab.options}
+- tapOn: ${output.investments.holdingsTab.optionsBottomSheet.edit}
+- runFlow:
+    when:
+      true: ${new_share_qty}
+    commands:
+      - tapOn: ${output.investmentsOperations.createHolding.shareQuantity}
+      - eraseText
+      - inputText: ${new_share_qty}
+      - pressKey: "enter"
+- runFlow:
+    when:
+      true: ${new_price_per_share}
+    commands:
+      - tapOn: ${output.investmentsOperations.createHolding.pricePerShare}
+      - eraseText
+      - inputText: ${new_price_per_share}
+- tapOn: "Update"

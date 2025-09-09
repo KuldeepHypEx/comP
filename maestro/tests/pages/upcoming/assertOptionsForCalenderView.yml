@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.upcoming.optionsPage.link}
+- assertVisible: ${output.upcoming.optionsPage.edit}
+- assertVisible: ${output.upcoming.optionsPage.delete}
+- assertVisible: ${output.upcoming.optionsPage.view}

@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports' # NOTE: When verifying reports, this test should run first because the reports section stays open for subsequent tests navigating report menus
+- tapOn: 'Income'
+- assertVisible:
+    id: 'Income-title'
+- assertVisible: 
+    text: ${output.reports.breakdown}
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: 'Total Income'
+- assertVisible: ${output.reports.filter}
+# - assertVisible: 'Month' # does not appear for zero state
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

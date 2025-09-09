@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- assertVisible: 'achievements'
+- assertVisible: 'community'
+- assertVisible: 'legal'
+# - assertVisible: 'helpCenter'
+# - assertVisible: 'signOut'
+# - assertVisible: 'deleteQuickenId'
+# - assertVisible: passcode

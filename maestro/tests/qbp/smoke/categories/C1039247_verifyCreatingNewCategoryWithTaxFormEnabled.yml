@@ -1,0 +1,53 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestCategory.findCategoryByName(output.randomName)}
+  - runFlow:
+      when:
+        true:  ${output.requestCategory.category.id != null}
+      commands:
+        - evalScript: ${output.requestCategory.deleteCategory(output.requestCategory.category.id)}
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+- runFlow:
+    file: '../../../pages/categories/category/saveNewCategory.yml'
+    env:
+      CATEGORY_NAME: ${output.randomName}
+      TAX_INFO: "TRUE"
+      BUSINESS: "TRUE"
+      BUSINESS_FORM_INDEX: 0
+      BUSINESS_LINE_INDEX: 0
+
+- tapOn:
+    id: ${output.categories.searchByBusiness}
+
+- tapOn:
+    text: ${output.randomName}
+
+- assertVisible:
+    text: "Business"
+    index: 1
+
+- assertVisible: "Form 1040"
+
+- assertVisible: "SEP deduction, spouse"
+
+- tapOn: ${output.category.deleteCategory}
+- tapOn: ${output.category.confirmDeleteCategory}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

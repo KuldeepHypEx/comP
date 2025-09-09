@@ -1,0 +1,129 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("6791 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053906-1 - " + output.randomName ,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053906-1 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CATEGORY
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY-C1053906-1 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Vacation")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+ # SETTING postedOn to today's date - 2 months
+  - evalScript: ${output.utilities.getDateMinusMonths(2)}
+
+  # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE 1, TAG: VACATION, ACCOUNT: ACCOUNT 1, BUSINESS: BUSINESS 1
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053906-1 - " + output.randomName,-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+
+  ############################################################################################################################
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("6792 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053906-2 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053906-2 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CATEGORY
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY-C1053906-2 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Reimbursable")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+  # SETTING postedOn to today's date - 4 months
+  - evalScript: ${output.utilities.getDateMinusMonths(4)}
+
+  # CREATING TRANSACTION WITH CATEGORY: CAR WASH, PAYEE: PAYEE 2, TAG: REIMBURSABLE, ACCOUNT: ACCOUNT 2, BUSINESS: BUSINESS 2
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053906-2 -" + output.randomName,-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.date)}
+
+  ##########################################################################################################################
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("6793 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053906-3 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053906-3 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CATEGORY
+  - evalScript: ${output.requestCategory.createCategory("INCOME","CATEGORY-C1053906-3 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  # FIND TAG ID
+  - evalScript: ${output.requestTag.findTagByName("Tax Related")}
+  - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
+
+  # SETTING postedOn to today's date - 1 year
+  - evalScript: ${output.utilities.getDateMinusYears(1)}
+
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053906-3",6001,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.date)}
+
+
+onFlowComplete:
+  - evalScript: ${output.requestCategory.deleteCategory()}
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.accountIds)}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+
+- assertVisible: "-$1,500.00"  # Total Net Income (Upper left corner)
+- scroll
+- assertVisible: "$1,000.00"   # Expense
+- assertVisible: "-$1,000.00"  # Net Income
+
+- scroll
+
+- assertVisible: "$500.00"     # Expense
+- assertVisible: "-$500.00"    # Net Income
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollUp.yml'
+    env:
+      ID: ${output.profitAndLoss.dateRange}
+
+- tapOn:
+    id: ${output.profitAndLoss.dateRange}
+
+- tapOn: "Recent 3 months"
+- assertVisible: "-$1,000.00"  # Total Net Income (Upper left corner)
+
+- assertVisible: "$1,000.00"   # Expense
+- assertVisible: "-$1,000.00"  # Net Income
+
+- tapOn:
+    id: ${output.profitAndLoss.dateRange}
+- tapOn: "Last year"
+- assertVisible: "$6,001.00"  # Total Net Income (Upper left corner)
+
+
+#- assertVisible: "$1,000.00"   # Expense
+#- assertVisible: "-$1,000.00"  # Net Income
+
+#- assertVisible: "$500.00"   # Expense
+#- assertVisible: "-$500.00"  # Net Income
+
+- scroll
+- scroll
+
+- assertVisible: "$0.00"   # Income
+- assertVisible: "$6,001.00"   # Expense
+- assertVisible: "$6,001.00"  # Net Income
+- swipe:
+   direction: UP
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow: '../../pages/signIn/changeDatasetToGSFFromFinances.yml'
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "Add missing bill"
+- assertVisible: "Select bills & transfers Page"
+- assertVisible: "Transaction Activity"
+- assertVisible:
+    id: "ssearch-bar-field-box"
+- tapOn: "closeButton"
+- tapOn: "Go back"
+- tapOn: "Go back"
+- runFlow: '../../pages/signIn/changeDatasetToFinancesFromGSF.yml'

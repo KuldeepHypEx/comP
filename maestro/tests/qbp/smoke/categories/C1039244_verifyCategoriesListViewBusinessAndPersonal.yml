@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+    - qbp_smoke
+    - qbp_categories
+---
+
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- tapOn:
+    id: ${output.categories.searchByPersonal}
+- assertVisible: "Auto & Transport"
+- tapOn:
+    id: ${output.categories.searchByBusiness}
+- assertVisible: "Advertising"
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

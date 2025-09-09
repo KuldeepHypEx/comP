@@ -1,0 +1,97 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67922 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness(output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT " +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,output.randomName)}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"PROJECT-C1117704 -" + output.randomName)}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Jane","Washington",output.requestBusiness.business.id,"A-"+output.randomName)}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"A-PROJECT-C1117704 -" + output.randomName)}
+
+onFlowComplete:
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+   id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+# Creating transaction through UI
+- tapOn:
+   id: ${output.transactions.addButton}
+- tapOn:
+   id: ${output.addTransaction.payee}
+- tapOn:
+    id: ${output.transPayee.search}
+- inputText: "TEST PAYEE"
+- tapOn:
+    id: ${output.transPayee.save}
+- tapOn:
+    id: ${output.addTransaction.amount}
+- inputText: "1000"
+- pressKey: Enter
+- tapOn:
+    id: ${output.addTransaction.account}
+- tapOn: ${"ACCOUNT " +output.randomName}
+
+
+- tapOn:
+   id: ${output.addTransaction.split}
+
+- tapOn:
+    id: ${output.splitTransaction.splitAmount + "0"}
+- inputText: "500"
+- pressKey: Enter
+- tapOn:
+    id: ${output.splitTransaction.clientsProjects + "0"}
+- tapOn: ${"PROJECT-C1117704 -" + output.randomName}
+
+- scroll
+
+- tapOn:
+    id:  ${output.splitTransaction.addSplit}
+
+- scroll
+
+- tapOn:
+    id: ${output.splitTransaction.splitAmount + "1"}
+- inputText: "500"
+- pressKey: Enter
+
+- scroll
+
+- tapOn:
+    id: ${output.splitTransaction.category + "1"}
+- tapOn: Advertising.*
+
+- tapOn:
+    id: ${output.splitTransaction.clientsProjects + "1"}
+- tapOn: ${"A-PROJECT-C1117704 -" + output.randomName}
+
+- tapOn:
+    id: ${output.splitTransaction.submit}
+
+- tapOn:
+   id: ${output.addTransaction.update}
+
+# Verifying split transaction
+- assertVisible: .*call_split.*Uncategorized, Advertising.*
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

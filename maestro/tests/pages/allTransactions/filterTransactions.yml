@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- tapOn: "Filters"
+- runFlow:
+    when:
+      true: ${FILTER_BY_CATEGORIES != null }
+    commands:
+      - tapOn: ${output.transactionsFilter.categories}

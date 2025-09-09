@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Link to Transaction"
+- assertVisible: "Edit Reminder"
+- assertVisible: "Delete Reminder"
+- assertVisible: "^Spending Plan.*"
+- assertVisible: "^Reports.*"
+- assertVisible: "View Series"

@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow: '../../pages/signIn/changeDatasetToGSFFromFinances.yml'
+- tapOn: "Add account"
+- tapOn: 
+    text: "Add account"
+    index: 1
+- assertVisible: "Add manual account"
+- inputText: "test_manual"
+- pressKey: Enter
+- assertVisible: "Account Name"
+- tapOn: "Select Account Type"
+- tapOn: "Checking"
+- assertVisible: "Checking"
+- tapOn:
+    id: "amount-field-field-box"
+- inputText: 1
+- tapOn: "Done"
+- tapOn:
+    id: "date-field"
+- assertVisible: "Select date"
+- tapOn: "OK"
+- assertVisible: "Confirm"
+- assertVisible: "Account Name"
+- tapOn: "backButton"
+- tapOn: "closeButton"
+- runFlow: '../../pages/signIn/changeDatasetToFinancesFromGSF.yml'

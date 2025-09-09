@@ -1,0 +1,37 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    # Creating client
+    - evalScript: ${output.randomName = output.utilities.createRandomName()}
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    # CREATING BUSINESS
+    - evalScript: ${output.address.setAddress("67920 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1112307-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+    # CREATING CLIENT
+    - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1112307-" + output.randomName)}
+
+
+onFlowComplete:
+    - evalScript: ${output.requestClient.deleteClient()}
+    - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - qbp_smoke
+    - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1112307-"+ output.randomName + ".*"}
+
+- tapOn: ${output.clientDetails.addProject}
+# Verifying Due Date default value is "Never"
+- assertVisible: "Never"
+- tapOn: ${output.project.close}
+
+- runFlow:
+      file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+---
+# parameters: account_name: name of account you want to put holding in. Only needed if theres multiple manual accounts
+- runScript: '../utilities/script.js'
+- tapOn: 
+    id: ${output.investments.addButton}
+- tapOn: 
+    id: ${output.investments.addBottomSheet.addCash}
+- tapOn: 
+    id: ${output.investmentsOperations.addCash.accounts}
+# - runFlow:
+#     when:
+#       visible: "Bottom sheet handle"
+#     commands:
+#         - tapOn: ${account_name}
+# currently only one inv account so not allowing automation to choose the account.
+- tapOn: 
+    id: ${output.investmentsOperations.addCash.cashAmount}
+- inputText: ${Math.floor(output.randomNumber)}
+- tapOn: ${output.investmentsOperations.addCash.confirm}

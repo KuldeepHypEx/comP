@@ -1,0 +1,84 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    - evalScript: ${output.randomName = output.utilities.createRandomName()}
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+
+    # CREATING NEW BUSINESS
+    - evalScript: ${output.address.setAddress("6795 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1046216-" +output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+    - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - qbp_sequence
+    - qbp_businesses
+---
+
+# Navigating to Businesses and selecting business to edit
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- scrollUntilVisible:
+      element:
+          text: ${"BUSINESS-C1046216-" +output.randomName}
+- assertVisible: ${"BUSINESS-C1046216-" +output.randomName}
+- tapOn:
+    text: ${"BUSINESS-C1046216-" +output.randomName + " " + output.businesses.threedots}
+- tapOn:
+    id: ${output.businessOptions.editBusiness}
+
+# Editing Business
+- tapOn:
+    id: ${output.business.businessName}
+- inputText: "!"
+- tapOn:
+    id: ${output.business.industry}
+- tapOn:
+    id: ${output.business.industries.consultingContracting}
+- tapOn:
+    id: ${output.business.businessStructure}
+- tapOn:
+    id: ${output.business.businessStructures.llcSingleMember}
+
+- runFlow:
+      file: '../../../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: ${output.business.address.streetAddress1}
+          ID: "TRUE"
+- tapOn:
+    id: ${output.business.address.streetAddress1}
+- evalScript: ${ID=null}
+# Deleting current address
+- longPressOn: ".*Street Address"
+- tapOn: "Select All"
+- eraseText
+
+# New Address
+- inputText: "7482 Fulton street"
+
+- pressKey: Enter
+
+- scroll
+
+- tapOn: ${output.business.update}
+
+# Verify Changes
+- runFlow:
+      file: '../../../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: ${"BUSINESS-C1046216-" +output.randomName + "!.*"}
+- assertVisible: ${"BUSINESS-C1046216-" +output.randomName + "!.*"}
+- assertVisible: "Consulting/contracting • LLC, single member"
+- assertVisible: "7482 Fulton street
+
+    apt 3
+
+    Oakland, CA 94103
+
+    Test@yahoo.com"
+
+# Navigate back to Dashboard
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

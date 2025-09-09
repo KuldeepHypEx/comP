@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING NEW BUSINESS
+  - evalScript: ${output.address.setAddress("6797 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1046218-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+  - qbp_businesses1
+---
+
+# Navigating to Businesses and selecting close business
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1046218-" + output.randomName}
+
+- assertVisible: ${"BUSINESS-C1046218-" + output.randomName}
+- tapOn:
+    text: ${"BUSINESS-C1046218-" + output.randomName + " " + output.businesses.threedots}
+- tapOn:
+    id: ${output.businessOptions.closeBusiness}
+
+# Verify Close Business Window
+- assertVisible: ${".*Close business"}
+- assertVisible: ${".*Are you sure you want to close.*"}
+- tapOn:
+      text: ${output.businessOptions.confirm}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

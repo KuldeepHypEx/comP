@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: 'header-back-button'
+- assertVisible:
+    id: 'Edit'
+- assertVisible: 'Average'
+- assertVisible: 'Watchlist Details'
+- assertVisible: 'Projected'
+- assertVisible: 'YTD Total'
+- assertVisible: 'Transactions'

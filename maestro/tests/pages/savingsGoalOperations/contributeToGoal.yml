@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+---
+# parameters: checkbox_id= checkbox of account you want to select to contribute from, goal_name
+- scrollUntilVisible:
+    element:
+      text: "${goal_name}" 
+    direction: DOWN
+- tapOn:
+    text: "${goal_name}"
+- tapOn:
+    id: ${output.savingsGoal.goalDetailsPage.options}
+- tapOn: 
+    id: ${output.savingsGoal.optionsBottomSheet.contribute}
+- tapOn: "0.00"
+- inputText: ${Math.floor(output.randomNumber/4)}
+- pressKey: Enter
+- tapOn: 
+    id: ${output.savingsGoalOperations.contribute.account}
+- tapOn:
+    text: "Manual Checkings.*"
+- tapOn: ${output.savingsGoalOperations.contribute.add}
+

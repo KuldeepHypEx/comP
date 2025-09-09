@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+---
+
+- tapOn:
+    id: "invoice-tax-search"
+- inputText: ${SALES_TAX_NAME}
+- pressKey: Enter
+- tapOn: ${"Create \"" + SALES_TAX_NAME + "\""}
+
+- tapOn:
+    id: ${output.salesTax.rate}
+- inputText: ${TAX_RATE}
+- tapOn: ${output.salesTax.create}
+- tapOn: "Apply"

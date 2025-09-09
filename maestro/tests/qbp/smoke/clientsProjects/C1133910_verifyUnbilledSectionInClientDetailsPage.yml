@@ -1,0 +1,88 @@
+appId: ${APP_ID}
+#jsEngine: graaljs
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67927 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1133910-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1133910-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1133910-" + output.randomName)}
+  # CREATING TRANSACTIONS
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TRANS1-C1133910",-1000,"PENDING",{type:"UNCATEGORIZED",id:0},true,output.requestClient.client.id)}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TRANS2-C1133910",-1000,"PENDING",{type:"UNCATEGORIZED",id:0},false,output.requestClient.client.id)}
+  # CREATING BILLING ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category.id = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category.type = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("BILLABLE ITEM-C1133910-" + output.randomName,33,true, output.requestBillableItem.category)}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1133910-" + output.randomName + ".*"}
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addItem}
+- tapOn:
+    id: ${output.billableItem.name}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - runFlow:
+          file: '../../../pages/navigationMenu/scrollDown.yml'
+          env:
+            ELEMENT: ${"Edit BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
+      - tapOn: ${"Edit BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - runFlow:
+          file: '../../../pages/navigationMenu/scrollDown.yml'
+          env:
+            ELEMENT: ${"BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
+      - tapOn: ${"BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
+
+- tapOn:
+   text: ${output.billableItem.addItem}
+   index: 1
+
+
+
+- assertVisible: ${"BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
+- assertVisible: ${"TRANS1-C1133910.*"}
+
+- scroll
+- scroll
+- assertVisible: "2 transactions • $2,000.00" # VERIFY 2 TRANSACTIONS IN EXPENSES SECTION
+- assertVisible: "TRANS2-C1133910"
+- assertVisible: "Non-billable"
+- assertVisible: "TRANS1-C1133910"
+- assertVisible: "Billable"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.account.accountName}
+- inputText: ${ACCOUNT_NAME}
+
+- pressKey: Enter
+
+- tapOn:
+    id: ${output.account.accountType}
+
+- tapOn:
+    id: ${output.account.accountTypes[TYPE]}
+
+- tapOn:
+    id: ${output.account.accountPurpose}
+
+- runFlow:
+    when:
+      true: ${ACCOUNT_PERSONAL != null }
+    commands:
+      - tapOn:
+          id: ${output.account.accountPurposes["personal"]}
+
+- runFlow:
+    when:
+      true: ${ACCOUNT_BUSINESS != null }
+    commands:
+      - tapOn:
+          text: ${ACCOUNT_BUSINESS}
+
+- tapOn:
+    id: ${output.account.balance}
+
+- inputText: ${AMOUNT}
+
+- tapOn:
+    text: ${output.account.confirm}
+
+
+

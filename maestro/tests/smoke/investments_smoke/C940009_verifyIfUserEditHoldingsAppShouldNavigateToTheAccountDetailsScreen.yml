@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke_do_not_run
+
+---
+# Fourth in Flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- runFlow:
+    file: '../../pages/investmentsOperations/createHolding.yml'
+    env:
+      custom: 'yes'
+      account_name: 'Manual_investments'
+- tapOn: "aa${output.randomName}.*"
+- runFlow:
+    file: '../../pages/investmentsOperations/editHolding.yml'
+    env:
+      new_share_qty: ${Math.floor(output.randomNumber) % 30}
+      new_price_per_share: ${Math.floor(output.randomNumber) % 30}
+- assertVisible: '$${((Math.floor(output.randomNumber) % 30) * (Math.floor(output.randomNumber) % 30)).toFixed(2)}'
+- assertVisible: '$${(Math.floor(output.randomNumber) % 30).toFixed(2)}'
+- tapOn: 
+    id: ${output.investments.holdingsTab.backButton}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+
+# cannot automate this test case as there is no ID for Add holdings button. https://quickenteam.atlassian.net/browse/SIMPL-27374

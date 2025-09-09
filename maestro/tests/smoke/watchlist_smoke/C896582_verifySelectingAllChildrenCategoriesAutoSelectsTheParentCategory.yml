@@ -1,0 +1,38 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fourth in watchlist flow
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.watchlist}
+- tapOn: 
+    id: ${output.watchlist.add}
+- tapOn: ${output.watchlistOperations.create.categoryButton}
+- tapOn:
+    id: ${output.watchlistOperations.create.selectCategory}
+- tapOn: 
+    id: ${output.watchlistOperations.create.categorySearch}
+- inputText: Education
+- pressKey: Enter
+- tapOn: "Education:Books & Supplies.*"
+- tapOn: "Education:Student Loan.*"
+# Checking to see that parent isn't checked until all children categories are checked
+- assertVisible:
+    id: "CATEGORY_315425728436571136-checkbox-unchecked"
+- tapOn: "Education:Tuition.*"
+# Checking to see that parent category is selcted
+- assertVisible:
+    id: "CATEGORY_315425728436571136-checkbox-checked"
+- tapOn: ${output.watchlistOperations.create.closeCategory}
+- tapOn: 
+    id: ${output.watchlistOperations.create.back}
+- tapOn: 
+    id: ${output.watchlistOperations.create.cancel}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

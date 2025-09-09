@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+# Start on overview page
+# PARAMETERS: series_name
+- tapOn: ${output.upcoming.allRecurringTab}
+- tapOn:
+    id: ${output.upcoming.allRecurringPage.search}
+- inputText: ${series_name}
+- tapOn:
+    id: "payee-${series_name}"

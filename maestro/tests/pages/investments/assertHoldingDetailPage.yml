@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- scroll
+- assertVisible: "Open"
+- assertVisible: "Market cap"
+- assertVisible: "P/E"
+- assertVisible: "Div yield"
+- assertVisible: "Day range"
+- assertVisible: "52 week range"

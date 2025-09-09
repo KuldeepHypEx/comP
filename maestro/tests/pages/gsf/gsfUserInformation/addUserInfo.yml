@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- tapOn: ${output.gsfUserInfo.firstName}
+- inputText: FIRST_NAME
+- pressKey: Enter
+- tapOn: ${output.gsfUserInfo.lastName}
+- inputText: LAST_NAME
+- pressKey: Enter
+- tapOn: ${output.gsfUserInfo.zipCode}
+- inputText: ZIP_CODE
+- pressKey: Enter
+- tapOn: ${output.gsfUserInfo.next}

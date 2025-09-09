@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- scroll
+- tapOn: ${output.navigationMenu.settingsMenu}

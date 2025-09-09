@@ -1,0 +1,47 @@
+appId: ${APP_ID}
+
+tags:
+    - simplifi_smoke
+
+
+---
+- runFlow: '../../pages/allTransactions/navigateToAllTransactions.yml'
+
+- runScript: '../../pages/utilities/script.js'
+- runFlow:
+    file: '../../pages/allTransactions/createTransaction.yml'
+    env:
+      payee_name_search: ${output.randomName}
+      amount: ${output.utilities.getRandomNumber(5000,3000)}
+      account_name: 'JFNewCreds'
+      catg: 'split'
+      splitAmt1: ${output.utilities.getRandomNumber(1000, 500)}
+      splitAmt2: ${output.utilities.getRandomNumber(2000, 1000)}
+      splitCatg1: 'Entertainment'
+      splitCatg2: 'Gifts'
+      leftToSplit: 'Groceries'
+
+#search for transaction
+- assertVisible:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.transactions.searchBar}
+- inputText: ${payee_name_search}
+- assertVisible:
+    id: ${output.transactions.splitIcon}
+- tapOn: 
+    id: "transaction-row-.*"
+    index: 0
+- assertVisible:
+    id: ${output.transactions.transactionDetails.title}
+
+# deleting created transaction
+- scrollUntilVisible: 
+    element: 
+      text: "Delete"
+    timeout: 85000 
+    visibilityPercentage: 100
+- tapOn:
+    text: ${output.transactions.transactionDetails.delete}
+    delay: 5000
+- tapOn: ${output.transactions.transactionDetails.deleteConfirm}

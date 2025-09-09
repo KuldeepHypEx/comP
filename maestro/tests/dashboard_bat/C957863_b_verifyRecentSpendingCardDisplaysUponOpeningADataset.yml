@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+
+---
+- assertVisible: ${output.dashboard.recentSpendingCard.title}
+- assertVisible:
+    text: '-?\$\d+(\.\d+)?'
+    rightOf: ${output.dashboard.recentSpendingCard.title}
+- assertVisible: 'lastDaysRange'

@@ -1,0 +1,29 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Sixth in flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- runFlow: 
+    file: '../../pages/investmentsOperations/addCash.yml'
+    env:
+      account_name: 'Manual_investments'
+- scrollUntilVisible: 
+    element: ${output.investments.cashRow}
+- tapOn: ${output.investments.cashRow}
+- runFlow: 
+    file: '../../pages/investmentsOperations/editCash.yml'
+    env:
+      account_name: 'Manual_investments'
+      new_cash_amount: ${Math.floor(output.randomNumber/2)}
+- assertVisible: '$${(Math.floor(output.randomNumber/2)).toFixed(2)}'
+- tapOn: 
+    id: ${output.investments.holdingsTab.backButton}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

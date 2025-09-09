@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in watchlist flow
+# Does not delete watchlist made so that next test case can test deleting watchlist
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.watchlist}
+- runFlow: 
+    file: '../../pages/watchlistOperations/createPayeeWatchlist.yml'
+    env:
+      NUM_PAYEES: 2
+- tapOn: "swlCard: ${output.randomName}"
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.edit}
+- tapOn: 
+    id: ${output.watchlist.watchlistDetailsPage.editBottomSheet.edit}
+- assertVisible: "^.*Ace Hardware.*$"
+- assertVisible: "^.*Albertsons.*$"
+- tapOn: 
+    ${output.watchlistOperations.edit.cancel}
+- runFlow: '../../pages/watchlistOperations/deleteWatchlist.yml'
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+

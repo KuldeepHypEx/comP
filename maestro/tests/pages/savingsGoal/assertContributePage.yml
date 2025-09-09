@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.savingsGoalOperations.contribute.title}
+- assertVisible: ${output.savingsGoalOperations.contribute.amountToContribute}
+- assertVisible:
+    id: ${output.savingsGoalOperations.contribute.account}
+- assertVisible: ${output.savingsGoalOperations.contribute.savedSoFar}
+- assertVisible: ${output.savingsGoalOperations.contribute.leftToSave}

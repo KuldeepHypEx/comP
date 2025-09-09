@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in flow
+- runFlow: '../../pages/allTransactions/navigateToAllTransactions.yml'
+- swipe:
+    from:
+      id: "transaction-row-.*"
+    direction: "LEFT"
+# check that category wipe page shows and change to car insurance
+- assertVisible: 
+    id: ${output.transactions.categoryFromSwipe.title}
+- assertVisible: 
+    id: ${output.transactions.categoryFromSwipe.add}
+- assertVisible: 
+    id: ${output.transactions.categoryFromSwipe.search}
+- assertVisible: "Auto & Transport.*"
+- tapOn: "^Car Insurance.*?"
+- assertVisible: 
+    id: ${output.transactions.title}
+- tapOn: 
+    id: "transaction-row-.*"
+# Check that most recent transaction was changed to car
+- assertVisible: "Car Insurance"
+- tapOn:
+    id: "${output.transactions.transactionDetails.back}"
+# Change to tolls so that if this test runs again, it will still be
+# able to change transaction
+- swipe:
+    from:
+      id: "transaction-row-.*"
+    direction: "LEFT"
+- tapOn: "^Tolls.*?"

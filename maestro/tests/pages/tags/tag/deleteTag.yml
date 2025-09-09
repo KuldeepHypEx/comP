@@ -1,0 +1,5 @@
+appId: ${APP_ID}
+---
+- pressKey: Enter
+- tapOn: ${output.tag.delete}
+- tapOn: ${output.tag.confirmDelete}

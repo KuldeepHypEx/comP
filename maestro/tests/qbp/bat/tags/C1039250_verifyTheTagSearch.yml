@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+- runFlow: '../../../pages/tags/navigateToTags.yml'
+- tapOn:
+    id: ${output.tags.search}
+
+# Checking if search is case sensitive. using lowercase
+- inputText: "vacation"
+
+- assertVisible:
+    text: "Vacation.*"
+
+- tapOn:
+    id: ${output.tags.search}
+- inputText: "1"
+- assertVisible: "Tag Not Found"
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

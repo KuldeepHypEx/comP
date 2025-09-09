@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'
+- tapOn: 'Spending by Month'
+- assertVisible: 'Spending by Month Page'
+- assertVisible: 'Spending'
+- assertVisible: ${output.reports.breakdown}
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: ${output.reports.filter}
+- assertVisible: 'Month'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

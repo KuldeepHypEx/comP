@@ -1,0 +1,43 @@
+appId: ${APP_ID}
+---
+# parameters: target_goal, monthly_contribution. 'No' turns off feature, otherwise it'll be on by default
+# goal_type = examples: buy a car, emergency fund, custom
+- runScript: '../utilities/script.js'
+- tapOn: ${output.savingsGoal.add}
+- tapOn: ${goal_type}
+- tapOn: ${output.savingsGoalOperations.create.goalName}
+- eraseText
+- inputText: ${output.randomName}
+- pressKey: "enter"
+- tapOn: ${output.savingsGoalOperations.create.goalAmount}
+- inputText: ${Math.floor(output.randomNumber)}
+- pressKey: "enter"
+
+- tapOn: ${output.savingsGoalOperations.create.addSavedAmount}
+- tapOn:
+    id: "contribution-account-0"
+- tapOn:
+    text: "Manual Checkings.*"
+- pressKey: "enter"
+- tapOn:
+    id: "contribution-amount-0"
+- inputText: ${Math.floor(output.randomNumber / 2)}
+- pressKey: "enter"
+
+- tapOn: ${output.savingsGoalOperations.create.continue}
+- runFlow:
+    when:
+      true: ${target_date == 'No'}
+    commands:
+      - tapOn:
+          id: ${output.savingsGoalOperations.create.targetGoalDateToggle}
+- runFlow:
+    when:
+      true: ${monthly_contribution == 'No'}
+    commands:
+      - tapOn:
+          id: ${output.savingsGoalOperations.create.monthlyContribution}
+      - "eraseText"
+      - pressKey: "enter"
+- tapOn: ${output.savingsGoalOperations.create.continue}
+- tapOn: ${output.savingsGoalOperations.create.createButton}

@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+---
+# parameter has to be a 1,2, or 3
+- tapOn: 
+    id: ${output.watchlist.add}
+- tapOn: ${output.watchlistOperations.create.categoryButton}
+- tapOn: 
+    id: ${output.watchlistOperations.create.enterName}
+- inputText: ${output.randomName}
+- pressKey: Enter
+- tapOn:
+    id: ${output.watchlistOperations.create.selectCategory}
+- runFlow:
+    when:
+      true: ${NUM_CATEGORIES == 1}
+    commands: 
+      - tapOn: "^Car Insurance.*$"
+- runFlow:
+    when:
+      true: ${NUM_CATEGORIES == 2}
+    commands: 
+      - tapOn: "^Car Insurance.*$"
+      - tapOn: "^Car Wash.*$"
+- runFlow:
+    when:
+      true: ${NUM_CATEGORIES == 3}
+    commands: 
+      - tapOn: "^Car Insurance.*$"
+      - tapOn: "^Car Wash.*$"
+      - tapOn: "^Parking.*$"
+- tapOn: ${output.watchlistOperations.create.apply}
+- tapOn: 
+    id: ${output.watchlistOperations.create.create}

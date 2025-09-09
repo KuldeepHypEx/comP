@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+
+- tapOn: "profileDrawerButton"
+- tapOn: "gsf"
+- tapOn:
+    id: "dataset-select-439905889872375296"
+- tapOn: "Done"

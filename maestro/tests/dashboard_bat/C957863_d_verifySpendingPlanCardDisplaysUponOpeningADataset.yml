@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- runFlow:
+    file: '../pages/navigationMenu/scrollDown.yml'
+    env:
+     ELEMENT: ${output.dashboard.spendingPlanCard.title}
+- assertVisible:
+    id: "free-to-spend-card-month-year"
+- assertVisible:
+    id: "lts-available-label"
+- assertVisible: '^Per Day Amount: .*'
+# if positive amount is visible
+- runFlow:
+    when:
+      visible: "Available"
+    commands:
+        - assertVisible: 'Available'
+        - assertVisible: 'Planned'
+        - assertVisible: 'Other'
+# if negative amount is visible
+- runFlow:
+    when:
+      visible: "Over spent"
+    commands:
+        - assertVisible: 'Over spent'

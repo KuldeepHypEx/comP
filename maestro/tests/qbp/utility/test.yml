@@ -1,0 +1,102 @@
+appId: ${APP_ID}
+onFlowStart:
+    # - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.address.setAddress("33 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214981-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+ # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1214981-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+#  - evalScript: ${output.requestTransaction.initializeTaxGroups("BUSINESS")}
+#  - evalScript: ${output.requestTransaction.initializeTaxGroups("BUSINESS_S_CORP")}
+  - evalScript: ${output.requestTransaction.initializeTaxGroups("RENTAL_PROPERTY")}
+  - evalScript: ${output.requestTransaction.generateTransactionsByTaxGroups("CASH_FLOW",output.requestAccount.account.id,"PAYEE ",-1000,"PENDING",true,output.requestClient.client.id,output.requestBusiness.business.id)}
+#  - evalScript: ${output.requestCategory.getTaxForms()}
+#  - evalScript: ${output.requestCategory.getTaxLineItems()}
+#  - evalScript: ${output.requestCategory.groupTaxLineItemsByFormId(output.requestCategory.taxForms, output.requestCategory.taxLineItems)}
+#  - evalScript: ${output.requestCategory.setTaxField("PARTNERSHIP","USA_518")}
+#  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY 8 - " + output.randomName,"BUSINESS",0,"")}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("BUSINESS")}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("PARTNERSHIP")}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("PERSONAL")}
+#  - evalScript: ${output.requestCategory.generateCategoriesByTaxGroups()}
+#  - evalScript: ${output.requestCategory.groupTaxLineItemsByFormId(output.requestCategory.taxForms,output.requestCategory.taxLineItems)
+  # CREATING BUSINESS
+
+  # CREATING CLIENT
+#  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1214981-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+#  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1214981-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+  # CREATING GLOBAL ITEM
+#  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+#  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+#  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+#  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1214981-" + output.randomName,65,true,output.requestBillableItem.category)}
+  # CREATE SALES TAX
+#  - evalScript: ${output.requestSalesTax.createSalesTax("SALES-C1214981-" + output.randomName ,0.10)}
+#  - evalScript: ${output.requestSalesTax.getAllSalesTaxes()}
+#  - evalScript: ${output.requestSalesTax.createSalesTax("SALES-C1214981-" + output.randomName ,10)}
+#  - evalScript: ${output.requestSalesTax.getAllSalesTaxes()}
+#  - evalScript: ${output.requestSalesTax.deleteSaleTaxesByNames()}
+#  - evalScript: ${output.address.setAddress("679 Fulton street","apt 3","Oakland","CA","94103")}
+#  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 3","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+#
+##    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+#
+#  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+#  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C896719-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+#  - evalScript: ${output.requestGoal.getAllGoals()}
+#  - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+#  - evalScript: ${output.requestGoal.createGoal(500,"TEST",20,5000,"SAVE_FOR_WEDDING")}
+#  - evalScript: ${output.requestGoal.getGoalByName("TEST")}
+#  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+#  - evalScript: ${output.requestScheduledTransaction.category["id"] = output.requestCategory.category.id}
+#  - evalScript: ${output.requestScheduledTransaction.category["type"] = "CATEGORY"}
+#  - evalScript: ${output.requestScheduledTransaction.createScheduledTransaction("PAYEE-C896719-" + output.randomName,output.requestAccount.account.id,66.02,output.requestBusiness.business.id,true)}
+#  - evalScript: ${output.requestScheduledTransaction.getScheduledTransactionsByPayee("PAYEE-C896719-" + output.randomName)}
+#  - evalScript: ${output.requestScheduledTransaction.deleteScheduledTransactions()}
+
+    # - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 2","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+    # - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 3","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+#    - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,output.randomName)}
+#    - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"COMPLETE PROJECT")}
+#    - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+#    - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+#    - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+#    - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-" + output.randomName + "1",100,true,output.requestBillableItem.category)}
+#    - evalScript: ${output.requestBillableItem.addBillableItemToClientProject(output.requestClient.client.id,output.requestBillableItem.globalItem)}
+    # INITIALIZING ITEMS FOR INVOICE
+    #initializeItem(invoiceType,itemId,categoryId,units,rate,businessId,customerId,projectId,tags,isBillable,isTaxable,clearItems)
+#    - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,
+#        output.requestBillableItem.globalItem.coa["id"],5,
+#        output.requestBillableItem.globalItem.rate,
+#        output.requestBusiness.business.id,output.requestClient.client.id,
+#        output.requestProject.project.id,[],true,true)}
+
+    # CREATING INVOICE
+    #createInvoice(transType,accountId,state,subtype)
+#    - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","INVOICE")}
+#    - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"NEW TRANSACTION",-1000,"CLEARED")}
+onFlowComplete:
+#  - evalScript: ${output.requestSalesTax.deleteSaleTaxesByNames()}
+#  - evalScript: ${output.requestInvoice.deleteInvoices()}
+#  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+#  - evalScript: ${output.requestClient.deleteClient()}
+#  - evalScript: ${output.requestAccount.deleteAccounts()}
+#  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+#  - evalScript: ${output.requestSalesTax.deleteSaleTaxesByNames()}
+#  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+#  - evalScript: ${output.requestProject.deleteProject()}
+#  - evalScript:  ${output.requestClient.deleteClient()}
+#  - evalScript: ${output.requestAccount.deleteAccounts()}
+#  - evalScript: ${output.requestGoal.deleteGoals()}
+#  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+#
+#  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+
+
+---
+
+- assertVisible:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+ 

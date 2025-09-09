@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+---
+# Parameters: goal_name, 
+# Parameters: withdraw_reason: has to be "spend" or "anotherPurpose"
+# Parameters: account_name
+# Parameters: withdraw_amount
+
+- scrollUntilVisible:
+    element:
+      text: "${goal_name}" 
+    direction: DOWN
+- tapOn:
+    text: "${goal_name}"
+- tapOn:
+    id: ${output.savingsGoal.goalDetailsPage.options}
+- tapOn: 
+    id: ${output.savingsGoal.optionsBottomSheet.withdraw}
+- runFlow:
+    when:
+      true: ${withdraw_reason == 'spend'}
+    commands:
+      - tapOn:
+          text: ${output.savingsGoalOperations.withdraw.spend}
+- runFlow:
+    when:
+      true: ${withdraw_reason == 'anotherPurpose'}
+    commands:
+      - tapOn:
+          text: ${output.savingsGoalOperations.withdraw.anotherPurpose}
+# if you are able to click on withdraw because there are mutiple account contributions - i left this as optional
+- tapOn:
+    id: ${output.savingsGoalOperations.withdraw.withdrawTo}
+    optional: true
+# if you end up being able to click on it then change it to Manual Chceckings as an account to withdraw from
+- tapOn:
+    text: "Manual Checkings"
+    optional: true
+- tapOn:
+    id: ${output.savingsGoalOperations.withdraw.amountToWithdraw}
+- inputText: ${withdraw_amount}
+- tapOn: ${output.savingsGoalOperations.withdraw.withdrawButton}

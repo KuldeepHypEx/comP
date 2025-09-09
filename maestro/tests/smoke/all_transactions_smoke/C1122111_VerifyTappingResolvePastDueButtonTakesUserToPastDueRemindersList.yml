@@ -1,0 +1,37 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+  
+
+tags:
+    - simplifi_smoke
+
+---
+
+# prerequisite: needs to have an old past due reminder because cannot create a series for a starting date that's in the past. 
+# ni savings currently has a recurring weekly series.
+
+- runFlow: '../../pages/allTransactions/navigateToAllTransactions.yml'
+
+- tapOn: "See projected cash flow"
+- tapOn:
+    id: "cash-flow-account-select"
+- tapOn: "ni checkings" #change 
+
+- tapOn: "info"
+
+- tapOn: "Resolve Past Due"
+
+- assertVisible: 'Past due'
+
+
+
+
+- runFlow: "../../pages/allTransactions/navigateBackToProjectedCashFlow.yml"          
+
+- runFlow: “../../pages/allTransactions/navigateBackToTransactions.yml”
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+
+

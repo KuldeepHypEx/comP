@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+- runFlow: 'tests/pages/loadPages.yml'
+- runFlow: 'tests/pages/signIn/authenticate.yml'
+- runFlow: 'tests/navMenu_bat/C969695_verifyAllAccountsPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C895968_verifyAllTransactionsPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C895969_verifySpendingWatchlistPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C895973_verifySpendingPlanPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C1135285_verifyPlannedSpendingSpendingPlanPage.yml'
+- runFlow: 'tests/navMenu_bat/C1135286_verifyOtherSpendingSpendingPlanPage.yml'
+- runFlow: 'tests/navMenu_bat/C957864_verifyUpcomingPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957856_verifyIncomePageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957857_verifyTotalSpendingPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957859_verifySpendingByMonthPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957858_verifyNetIncomeByMonthPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957860_verifySavingsPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C1013314_verifyNetWorthPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957861_verifyMonthlySummaryPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957862_verifyRefundTrackerPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C895974_verifyInvestmentsPageByNavMenu.yml'
+- runFlow: 'tests/navMenu_bat/C957847_verifySavingsGoalPageByNavMenu.yml'
+# - runFlow: 'tests/navMenu_bat/C957865_verifyNotificationsPageByNavMenu.yml' -- Nav menu item is removed.
+- runFlow: 'tests/navMenu_bat/C957848_verifyHelpPageByNavMenu.yml'

@@ -1,0 +1,46 @@
+appId: ${APP_ID}
+---
+# pre-conditions: start on detail page for a series
+# PARAMETERS: new_freq: the frequency you want
+# navigating to edit frequency page
+- tapOn:
+    id: ${output.seriesDetails.options}
+- tapOn:
+    id: ${output.seriesDetails.optionsBottomSheet.edit}
+- tapOn: ${output.seriesOperations.change}
+- tapOn:
+    id: ${output.seriesOperations.frequencyOptions.selectFreq}
+
+# flow for one time payment
+- runFlow:
+      when:
+          true: ${new_freq == "One-time payment"}
+      commands:
+        - tapOn: "One-time payment"
+
+# flow for twice a month payment
+- runFlow:
+      when:
+          true: ${new_freq == "Twice a month"}
+      commands:
+        - tapOn: "Twice a month"
+        - tapOn:
+            id: ${output.seriesOperations.frequencyOptions.days}
+        - tapOn: "1st"
+        - tapOn: "10th"
+        - tapOn: "Apply"
+# flow for every x month payment
+- runFlow:
+      when:
+          true: ${new_freq == "Every X months"}
+      commands:
+        - tapOn: "Every X months"
+        - tapOn:
+            id: ${output.seriesOperations.frequencyOptions.days}
+        - tapOn: "1st"
+        - tapOn: "Apply"
+
+# applying edit then going back to overview tab
+- tapOn:
+    id: ${output.seriesOperations.frequencyOptions.apply}
+- tapOn: ${output.seriesOperations.editSeries.update}

@@ -1,0 +1,12 @@
+appId: com.quicken.Acme
+env:
+  APP_ID: com.quicken.Acme
+---
+#- launchApp:
+#    clearState: true
+#    clearKeychain: true
+#- runFlow: "common-bat.yml"
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow: "qbp-common-bat.yml"

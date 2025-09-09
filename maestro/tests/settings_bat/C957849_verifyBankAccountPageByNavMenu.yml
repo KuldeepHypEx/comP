@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+
+- runFlow: '../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.accounts}
+- assertVisible: "Accounts Page"
+- assertVisible:
+    id: "addButton"
+- assertVisible: "NIBank AWS E2E - Simple Auth"
+# - tapOn:
+#     id: "BackArrow"
+
+- tapOn: "Settings, back"
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

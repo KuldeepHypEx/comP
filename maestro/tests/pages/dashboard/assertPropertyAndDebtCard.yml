@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Property & Debt"
+- assertVisible: "Assets balance is .*"
+- assertVisible: "Assets"
+- assertVisible: "Debt balance is .*"
+- assertVisible: "Debt"

@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    text: "Other spending"
+    index: 0
+- assertVisible: "Month Year"
+- assertVisible: "Transactions: All Categories"
+- assertVisible: "Spent so far"
+- assertVisible: "Excluding bills & planned spending"

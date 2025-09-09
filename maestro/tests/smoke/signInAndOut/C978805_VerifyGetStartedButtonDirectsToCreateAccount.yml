@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+#signs out from dashboard
+- runFlow: "../../pages/signIn/signOut.yml"
+
+- tapOn: ${output.signInPage.getStarted}
+- runFlow: "../../pages/signIn/assertCreateAccountScreen.yml"
+
+#Navigate up for android, back in ios
+- runFlow: "../../pages/navigationMenu/navigateBack.yml"
+
+- tapOn: ${output.signInPage.signInLink}
+- assertVisible: ${output.signInPage.termsOfUseLink}
+- assertVisible: ${output.signInPage.privacyPolicyLink}
+
+#clearing email address text box
+- doubleTapOn:
+    text: 'Quicken ID (email address)'
+    delay: 225
+- tapOn: "Select All"
+- eraseText
+
+- runFlow: "../../pages/signIn/logInFromSignInPage.yml"
+
+
+

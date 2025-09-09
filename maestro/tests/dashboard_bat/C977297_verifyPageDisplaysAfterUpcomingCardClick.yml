@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+
+tags:
+    - dashboard_bat
+---
+- scrollUntilVisible:
+    element: 
+        id: ${output.dashboard.upcomingCard.title}
+    direction: DOWN
+- tapOn: 
+    id: ${output.dashboard.upcomingCard.title}
+- runFlow: '../pages/upcoming/assertPageVisible.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

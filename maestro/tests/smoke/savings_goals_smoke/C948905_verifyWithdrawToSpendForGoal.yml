@@ -1,0 +1,40 @@
+# blocked because of the ticket "https://quickenteam.atlassian.net/browse/QCS-21671"
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+# create a custom goal 
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/createGoal.yml'
+    env:
+      goal_type: 'Custom'
+      
+# saves state of detail, like available amount, saved so far, etc.
+- runFlow: '../../pages/savingsGoalOperations/saveGoalDetailState.yml'
+
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/withdrawFromGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+      withdraw_reason: 'spend'
+      withdraw_amount: ${Math.floor(output.randomNumber/4)}
+# checking that available and spent changed
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/checkChangeInDetailPageAfterWithdraw.yml'
+    env:
+      withdraw_type: 'spend'
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
+
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

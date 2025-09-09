@@ -1,0 +1,58 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    - evalScript: ${output.randomName = output.utilities.createRandomName()}
+        # CREATING BUSINESSES
+    - evalScript: ${output.address.setAddress("6794 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1046215-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+    - evalScript: ${output.address.setAddress("7482 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.tempRandomName = output.utilities.createRandomName()}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS1-C1046215-" + output.randomName,"CONSULTING_CONTRACTING","SINGLE_MEMBER_LLC","bizColor2",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+    - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - qbp_smoke
+    - qbp_businesses
+---
+
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"BUSINESS-C1046215-" + output.randomName}
+- scroll
+- assertVisible: ${"BUSINESS-C1046215-" + output.randomName}
+
+
+- assertVisible: "Rental property • Sole Proprietor"
+- assertVisible: "6794 Fulton street
+
+    apt 3
+
+    Oakland, CA 94103
+
+    Test@yahoo.com"
+
+- runFlow:
+      file: '../../../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: ${"BUSINESS1-C1046215-" + output.randomName}
+- scroll
+
+- assertVisible: ${"BUSINESS1-C1046215-" + output.randomName}
+- assertVisible: "Consulting/contracting • LLC, single member"
+- assertVisible: "7482 Fulton street
+
+    apt 3
+
+    Oakland, CA 94103
+
+    Test@yahoo.com"
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

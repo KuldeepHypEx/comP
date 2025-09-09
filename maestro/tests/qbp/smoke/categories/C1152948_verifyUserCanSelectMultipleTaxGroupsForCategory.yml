@@ -1,0 +1,94 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+onFlowComplete:
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    - evalScript: ${output.requestCategory.findCategoryByName(output.randomName)}
+    - runFlow:
+          when:
+              true:  ${output.requestCategory.category.id != null}
+          commands:
+              - evalScript: ${output.requestCategory.deleteCategory(output.requestCategory.category.id)}
+tags:
+    - qbp_smoke
+    - qbp_categories
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+- tapOn:
+    id: ${output.category.categoryName}
+- inputText: ${output.randomName}
+- pressKey: Enter
+
+- tapOn:
+    text: ${output.category.taxInfo}
+- tapOn:
+    text: "Select tax groups"
+
+- tapOn:
+    text: ${output.taxGroups.business}
+- tapOn:
+    text: ${output.taxGroups.businessSCorp}
+
+- tapOn:
+    text: ${output.taxGroups.update}
+
+- tapOn:
+    id: ${output.taxInfo.formBusiness}
+- tapOn:
+    text: ${output.taxForms.forms[0].form}
+- tapOn:
+    id: ${output.taxInfo.lineBusiness}
+- tapOn:
+    text: ${output.taxForms.forms[0].lines[0]}
+
+- tapOn:
+    id: ${output.taxInfo.formBusinessSCorp}
+- tapOn:
+    text: ${output.taxForms.forms[1].form}
+- tapOn:
+    id: ${output.taxInfo.lineBusinessSCorp}
+- tapOn:
+    text: ${output.taxForms.forms[1].lines[1]}
+- scroll
+- scroll
+- tapOn:
+    text: ${output.taxInfo.update}
+
+- tapOn: ${output.category.create}
+
+- tapOn:
+    id: ${output.categories.searchCategory}
+
+- inputText: ${output.randomName}
+- pressKey: Enter
+- assertVisible: ${output.randomName}
+- tapOn:
+    text: ${output.randomName}
+    index: 1
+
+- assertVisible:
+    text: "Business"
+    index: 1
+
+- assertVisible: "Form 1040"
+
+- assertVisible: "SEP deduction, spouse"
+
+- assertVisible: "Business S Corp"
+- assertVisible: "W-2"
+- assertVisible: "Soc. Sec. tax withheld, spouse"
+
+- tapOn: ${output.category.deleteCategory}
+- tapOn: ${output.category.confirmDeleteCategory}
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

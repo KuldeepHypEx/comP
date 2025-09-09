@@ -1,0 +1,5 @@
+appId: ${APP_ID}
+---
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.clientsAndProjects}
+

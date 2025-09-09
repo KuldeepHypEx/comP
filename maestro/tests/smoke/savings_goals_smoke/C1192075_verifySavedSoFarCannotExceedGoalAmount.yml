@@ -1,0 +1,36 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+# create a goal with two "Saved So Far" contributions
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+- runFlow:
+    file: "../../pages/savingsGoalOperations/createGoalWithMultipleSavedSoFar.yml"
+    env:
+      goal_type: "Custom"
+      goal_amount: 500
+      
+      index_0: 0
+      saved_amount_0: 450
+
+      index_1: 1
+      saved_amount_1: 200
+
+# attempt to continue
+- tapOn: ${output.savingsGoalOperations.create.continue}
+
+# expect validation error
+- assertVisible: "Total saved must be less than goal amount."
+
+# clean up the test
+- runFlow: '../../pages/navigationMenu/navigateBack.yml'
+- tapOn:
+    id: "close-button"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

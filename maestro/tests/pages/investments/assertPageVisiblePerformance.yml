@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- assertVisible: "TWR"
+- assertVisible: "All accounts"
+- assertVisible: "Last 30 days"
+- assertVisible: "Today"
+- assertVisible: " 30 days change"
+- assertVisible: "Accounts"
+- assertVisible: "Account name"
+- assertVisible: "^Change:.*$"
+- assertVisible: "sort"

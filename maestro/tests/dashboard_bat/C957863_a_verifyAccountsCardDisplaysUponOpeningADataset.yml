@@ -1,0 +1,15 @@
+appId: com.quicken.acme
+env:
+  APP_ID: com.quicken.acme
+# onFlowStart:
+#   - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+  - dashboard_bat
+---
+- assertVisible: ${output.dashboard.bankingCard.title}
+- assertVisible: '^Banking: \$.*'
+- assertVisible: 'Cash & Checking'
+- assertVisible: 'Credit'
+- assertVisible: 'Savings'
+- assertVisible: 'Other Banking'

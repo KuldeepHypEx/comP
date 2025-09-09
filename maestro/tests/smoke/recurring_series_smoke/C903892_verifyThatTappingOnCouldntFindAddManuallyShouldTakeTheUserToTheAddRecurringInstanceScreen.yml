@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third and final test in flow
+- runFlow: '../../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.recurringSeries}
+- tapOn:
+    id: ${output.recurringSeries.add}
+- tapOn: ${output.recurringSeries.addRecurringSeries.addManually}
+- runFlow: '../../pages/seriesOperations/assertCreateSeriesPage.yml'
+- tapOn:
+    id: ${output.seriesOperations.createSeries.back}
+- tapOn:
+    id:  ${output.recurringSeries.addRecurringSeries.close}
+- tapOn:
+    id: ${output.recurringSeries.back}
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

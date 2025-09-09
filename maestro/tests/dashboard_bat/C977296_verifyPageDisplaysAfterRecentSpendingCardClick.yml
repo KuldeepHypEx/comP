@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+- tapOn: ${output.dashboard.recentSpendingCard.title}
+- runFlow: '../pages/allTransactions/assertPageVisible.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

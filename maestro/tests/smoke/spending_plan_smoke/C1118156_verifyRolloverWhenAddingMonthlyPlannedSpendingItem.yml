@@ -1,0 +1,80 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar1 = maestro.copiedText}
+- tapOn: ${output.spendingPlan.plannedLabel}
+- tapOn: ${output.spendingPlan.plannedSpending.add}
+
+# Creates monthly planned spending item
+- runFlow:
+    file: '../../pages/spendingPlan/createPlannedSpendingExpense.yml'
+    env:
+        expense_type: 'monthly'
+        catgSearch: 'Entertainment'
+        planned_amount: ${output.randomNumber}
+        rollover: 'enable'
+
+- assertVisible: ${catgSearch}
+- assertVisible: currency_exchange     #should update the name by dev (checks for rollover symbol)
+- assertVisible: repeat                #should update the name by dev (checks for monthly expense symbol)
+- tapOn: ${output.spendingPlan.nextMonth}
+- assertVisible: ${catgSearch}
+- tapOn: ${output.spendingPlan.prevMonth}
+- tapOn: ${catgSearch}
+
+# Covers testcase C1118164
+- tapOn: info
+- assertVisible: Available with rollover
+- tapOn: Got it
+
+# Covers testcase C1119108 & C1119109
+- tapOn: 
+   id: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.options}
+- assertVisible:
+    id: ${output.spendingPlan.plannedSpending.addExpense.editThisMonthExpense}
+- assertVisible:
+    id: ${output.spendingPlan.plannedSpending.addExpense.changeRollover}
+- assertVisible:
+    id: ${output.spendingPlan.plannedSpending.addExpense.editSeries}
+- assertNotVisible: "Release available for spending"
+- assertNotVisible: Delete this month's expense
+
+# Deletes series created.
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.addExpense.editSeries}
+- tapOn: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.monthlyExpense.deleteSeries}
+- tapOn: ${output.spendingPlan.plannedSpending.plannedExpenseDetails.monthlyExpense.confirmDeleteSeries}
+
+# checks series not present in the next immediate month
+- tapOn: ${output.spendingPlan.nextMonth}
+- assertNotVisible: ${catgSearch}
+
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.headerBackBtn}
+
+# Stores new planned amount in temp variable
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp.tempVar2 = maestro.copiedText}
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar1
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar2
+
+# ensures the planned amount value is same as before creating a series.
+- assertTrue: ${output.temp.tempVar2 == output.temp.tempVar1}
+
+#return to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

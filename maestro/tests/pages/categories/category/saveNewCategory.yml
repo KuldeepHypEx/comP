@@ -1,0 +1,166 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.category.categoryName}
+- inputText: ${CATEGORY_NAME}
+- pressKey: Enter
+- runFlow:
+    when:
+      true: ${SUB_CATEGORY_NAME != null }
+    commands:
+      - tapOn:
+          id: ${output.category.subCategorySelect}
+      - tapOn:
+          id: ${output.category.subCategory.searchSubCategory}
+      - inputText: ${SUB_CATEGORY_NAME}
+      - pressKey: Enter
+
+      - runFlow:
+          when:
+            true: ${APP_ID == "com.quicken.Acme" } # IOS
+          commands:
+            - assertVisible:
+                text: ${SUB_CATEGORY_NAME}.*
+            - tapOn:
+                id: "category-row-undefined" #${SUB_CATEGORY_NAME}.*
+
+
+      - runFlow:
+          when:
+            true: ${APP_ID == "com.quicken.acme" } # ANDROID
+          commands:
+            - assertVisible:
+                text: ${SUB_CATEGORY_NAME}.*
+            - tapOn:
+                id: "category-row-undefined"
+                index: 0
+      - pressKey: Enter
+
+# TAX INFO RELATED DATA
+- runFlow:
+    when:
+      true: ${TAX_INFO != null}
+    commands:
+        - tapOn:
+           text: ${output.category.taxInfo}
+        - tapOn:
+            text: "Select tax groups"
+
+        - runFlow:
+            when:
+              true: ${BUSINESS != null}
+            commands:
+              - tapOn:
+                  text: ${output.taxGroups.business}
+
+        - runFlow:
+            when:
+              true: ${BUSINESS_S_CORP != null}
+            commands:
+              - tapOn:
+                  text: ${output.taxGroups.businessSCorp}
+
+        - runFlow:
+            when:
+              true: ${FARMING != null}
+            commands:
+              - tapOn:
+                  text: ${output.taxGroups.farming}
+
+        - runFlow:
+            when:
+              true: ${RENTAL != null}
+            commands:
+              - tapOn:
+                  text: ${output.taxGroups.rental}
+
+        - runFlow:
+            when:
+              true: ${PARTNERSHIP != null}
+            commands:
+              - tapOn:
+                  text: ${output.taxGroups.partnership}
+
+        - tapOn:
+            text: ${output.taxGroups.update}
+
+# SELECTING FORM AND LINE
+        - runFlow:
+            when:
+              true: ${BUSINESS != null}
+            commands:
+              - tapOn:
+                  id: ${output.taxInfo.formBusiness}
+              - tapOn:
+                 text: ${output.taxForms.forms[BUSINESS_FORM_INDEX].form}
+              - tapOn:
+                  id: ${output.taxInfo.lineBusiness}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_FORM_INDEX].lines[BUSINESS_LINE_INDEX]}
+
+
+        - runFlow:
+            when:
+              true: ${BUSINESS_S_CORP != null}
+            commands:
+              - tapOn:
+                  id: ${output.taxInfo.formBusinessSCorp}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_S_CORP_FORM_INDEX].form}
+              - tapOn:
+                  id: ${output.taxInfo.lineBusinessSCorp}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_S_CORP_FORM_INDEX].lines[BUSINESS_S_CORP_LINE_INDEX]}
+
+
+        - runFlow:
+            when:
+              true: ${FARMING != null}
+            commands:
+              - tapOn:
+                  id: ${output.taxInfo.formFarming}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_FARMING_FORM_INDEX].form}
+              - tapOn:
+                  id: ${output.taxInfo.lineFarming}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_FARMING_FORM_INDEX].lines[BUSINESS_FARMING_LINE_INDEX]}
+
+        - runFlow:
+            when:
+              true: ${RENTAL != null}
+            commands:
+              - tapOn:
+                  id: ${output.taxInfo.formRental}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_RENTAL_FORM_INDEX].form}
+              - tapOn:
+                  id: ${output.taxInfo.lineRental}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_RENTAL_FORM_INDEX].lines[BUSINESS_RENTAL_LINE_INDEX]}
+
+        - runFlow:
+            when:
+              true: ${PARTNERSHIP != null}
+            commands:
+              - tapOn:
+                  id: ${output.taxInfo.formPartnership}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_PARTNERSHIP_FORM_INDEX].form}
+              - tapOn:
+                  id: ${output.taxInfo.linePartnership}
+              - tapOn:
+                  text: ${output.taxForms.forms[BUSINESS_PARTNERSHIP_FORM_INDEX].lines[BUSINESS_PARTNERSHIP_LINE_INDEX]}
+
+
+        - tapOn:
+            text: ${output.taxInfo.update}
+
+
+#        - tapOn:
+#            text: ${output.taxInfo.toggleBusiness}
+#        - tapOn:
+#            text: ${output.taxInfo.toggleBusinessSCorp}
+#
+#
+- tapOn: ${output.category.create}

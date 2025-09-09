@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+---
+- runFlow: 'tests/pages/loadPages.yml'
+- runFlow: 'tests/pages/signIn/qbpAuthenticate.yml'
+- runFlow: 'tests/qbp/bat/businesses/C1046209_verifyBusinessesTabOnSettingsPage.yml'
+- runFlow: 'tests/qbp/bat/businesses/C1046210_verifyEmptyStateNoBusinesses.yml'
+- runFlow: 'tests/qbp/bat/categories/C1039242_verifyUsageTypeWhenCreatingCategory.yml'
+- runFlow: 'tests/qbp/bat/categories/C1047562_verifyAllPersonalBusinessChips.yml'
+- runFlow: 'tests/qbp/bat/clientsProjects/C1112297_verifyDefaultClientPage.yml'
+- runFlow: 'tests/qbp/bat/clientsProjects/C1133935_verifyClientsProjectsTab.yml'
+- runFlow: 'tests/qbp/bat/invoices/C1124148_verifyInvoiceTab.yml'
+- runFlow: 'tests/qbp/bat/reports/C1053904_verifyProfitAndLossReportForBusinessUsers.yml'
+- runFlow: 'tests/qbp/bat/reports/C1058925_verifyTaxReportIsOpened.yml'
+- runFlow: 'tests/qbp/bat/tags/C1039250_verifyTheTagSearch.yml'

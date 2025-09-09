@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript:  ${output.requestAccount.getAccountsByName("ASSET-C1127343")}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.accountIds)}
+tags:
+  - simplifi_smoke
+---
+- runFlow: '../../pages/accounts/navigateToAccounts.yml'
+# CREATE ZILLOW ASSET ACCOUNT
+- tapOn:
+    id: ${output.accounts.addAccount}
+- tapOn:
+    text: ${output.addAccounts.addAsset}
+- tapOn:
+    text: ${output.trackAssets.otherAssets}
+- tapOn:
+    id: ${output.manualAsset.accountName}
+- inputText: "ASSET-C1127343"
+- pressKey: Enter
+- tapOn:
+    id: ${output.manualAsset.type}
+- runFlow:
+    file: '../../pages/navigationMenu/scrollUp.yml'
+    env:
+      ID: "REAL_ESTATE-row"
+- tapOn:
+    id: "REAL_ESTATE-row"
+- tapOn:
+    id: ${output.manualAsset.value}
+- inputText: "10"
+- tapOn:
+    text: ${output.manualAsset.confirm}
+# VERIFY MANUAL REAL ESTATE HAS AN OPTION TO LINK TO ZILLOW
+- runFlow:
+    file: '../../pages/settings/navigateBackToSettings.yml'
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+- evalScript: ${ID=null}
+- runFlow:
+    file: '../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "ASSET-C1127343"
+- tapOn:
+    text: "ASSET-C1127343"
+
+- assertVisible: " Link to Zillow"
+- runFlow: '../../pages/accounts/navigateBackToAccounts.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

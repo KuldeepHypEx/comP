@@ -1,0 +1,58 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C896719-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+onFlowComplete:
+  - evalScript: ${output.requestScheduledTransaction.getScheduledTransactionsByPayee("PAYEE-C896719-" + output.randomName)}
+  - evalScript: ${output.requestScheduledTransaction.deleteScheduledTransactions()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-C896719-" + output.randomName))}
+
+tags:
+  - simplifi_smoke
+---
+- runFlow: '../../pages/recurringSeries/navigateToRecurringSeries.yml'
+
+# IN CASE THERE ARE NO SCHEDULED TRANSACTIONS
+- runFlow:
+    when:
+      notVisible:
+        id: ${output.upcoming.addButton}
+    commands:
+      - tapOn: "Add Recurring Series"
+
+# IN CASE THERE ARE SCHEDULED TRANSACTIONS
+- runFlow:
+    when:
+      visible:
+        id: ${output.upcoming.addButton}
+    commands:
+        - tapOn:
+            id: ${output.upcoming.addButton}
+
+- tapOn: ${output.upcoming.addBillPage.addManually}
+# CREATING SCHEDULED TRANSACTION
+- runFlow:
+    file: '../../pages/seriesOperations/createASeries.yml'
+    env:
+      series_name: ${"PAYEE-C896719-" + output.randomName}
+      amount: "49.03"
+      account_name: ${"ACCOUNT-C896719-" + output.randomName}
+- tapOn:
+    id: ${output.seriesOperations.seriesCreatedPage.close}
+
+# NAVIGATING TO TRANSACTIONS
+- runFlow: "../../pages/recurringSeries/navigateBackToSettings.yml"
+- runFlow: "../../pages/allTransactions/navigateToAllTransactions.yml"
+
+# VERIFY SCHEDULED  TRANSACTION ON TRANSACTION PAGE
+- assertVisible: ${"PAYEE-C896719-" + output.randomName}
+
+- assertVisible: "Amount: -49.03"
+
+
+
+- runFlow: "../../pages/navigationMenu/navigateToDashboard.yml"

@@ -1,0 +1,57 @@
+appId: ${APP_ID}
+---
+# parameter has to be a 1,2, or 3
+- tapOn: 
+    id: ${output.watchlist.add}
+- tapOn: ${output.watchlistOperations.create.tagsButton}
+- tapOn: 
+    id: ${output.watchlistOperations.create.enterName}
+- inputText: ${output.randomName}
+- pressKey: Enter
+- tapOn:
+    id: ${output.watchlistOperations.create.selectTags}
+- runFlow:
+    when:
+      true: ${NUM_TAGS == 1}
+    commands: 
+      - tapOn: 
+          id: ${output.watchlistOperations.create.search}
+      - inputText: "House"
+      - tapOn:
+          text: "House"
+          index: 1
+- runFlow:
+    when:
+      true: ${NUM_TAGS == 2}
+    commands: 
+      - tapOn: 
+          id: ${output.watchlistOperations.create.search}
+      - inputText: "Buy a Car"
+      - tapOn: 
+          text: "Buy a Car"
+          index: 1
+      - longPressOn: 
+          id: ${output.watchlistOperations.create.search}
+      - tapOn: 'Select All'
+      - eraseText
+      - inputText: "House"
+      - tapOn: 
+          text: "House"
+          index: 1
+- runFlow:
+    when:
+      true: ${NUM_TAGS == 3}
+    commands: 
+      - tapOn: 
+          id: ${output.watchlistOperations.create.search}
+      - inputText: "Buy a Car"
+      - tapOn: "Buy a Car"
+      - eraseText
+      - inputText: "House"
+      - tapOn: "House"
+      - inputText: "Reimbursable"
+      - tapOn: "Reimbursable"
+- pressKey: Enter
+- tapOn: ${output.watchlistOperations.create.apply}
+- tapOn: 
+    id: ${output.watchlistOperations.create.create}

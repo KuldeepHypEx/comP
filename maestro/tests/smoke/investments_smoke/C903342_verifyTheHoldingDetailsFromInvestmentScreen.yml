@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in Flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- tapOn: "Apple Inc.*"
+- runFlow: '../../pages/investments/assertHoldingDetailPage.yml'
+- tapOn: 
+    id: ${output.investments.holdingsTab.backButton}
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

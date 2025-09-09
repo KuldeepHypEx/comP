@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.help}
+- assertVisible: "Hello, First."
+- assertVisible: "close"
+- assertVisible: "Messages"
+- assertVisible: "Help"
+# - assertVisible: "Send us a message"
+- assertVisible: "Search for help"
+- tapOn: "close"

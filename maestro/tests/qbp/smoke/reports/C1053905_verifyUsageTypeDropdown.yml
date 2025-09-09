@@ -1,0 +1,68 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67937 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053905-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053905 " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+
+  # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE + random, ACCOUNT: ACCOUNT + random, BUSINESS: BUSINESS + random
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053905-"+ output.randomName,-1001,"PENDING",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- assertVisible: ${"BUSINESS-C1053905-" + output.randomName } # VERIFY BUSINESS IS SELECTED IN USAGE TYPE
+
+- assertVisible: "$1,001.00"  # EXPENSE 
+
+- tapOn:
+    id: ${output.profitAndLoss.usage}
+
+- tapOn:
+    id: "Personal"
+
+- tapOn:
+    id: ${"BUSINESS-C1053905-" + output.randomName}
+
+- tapOn:
+    text: "Apply"
+
+- assertNotVisible: "$1,001.00"  # EXPENSE 
+
+- assertVisible: "$0.00" # TOTAL NET INCOME 
+
+- tapOn:
+    id: ${output.profitAndLoss.usage}
+
+- tapOn:
+   id: "Personal"
+
+- tapOn:
+    id: ${"BUSINESS-C1053905-" + output.randomName}
+
+- tapOn:
+    text: "Apply"
+
+- assertVisible: "$1,001.00"  # EXPENSE 
+
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

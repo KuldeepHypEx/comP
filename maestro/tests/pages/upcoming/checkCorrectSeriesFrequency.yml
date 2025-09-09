@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+# Checks the frequency written under series name on series page
+# Parameters: series_name
+# Parameters: expected_freq
+- tapOn: ${output.upcoming.allRecurringTab}
+- tapOn:
+    id: ${output.upcoming.allRecurringPage.search}
+- inputText: ${series_name}
+- tapOn:
+    id: "payee-${series_name}"
+- assertVisible: ${expected_freq}
+- tapOn:
+    id: ${output.seriesDetails.back}
+- tapOn: ${output.upcoming.allRecurringPage.clearSearch}
+- tapOn: ${output.upcoming.overviewTab}

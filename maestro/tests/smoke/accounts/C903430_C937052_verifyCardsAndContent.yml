@@ -1,0 +1,51 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+tags:
+  - simplifi_smoke
+---
+# VERIFY THAT THIS IS DASHBOARD PAGE
+- assertVisible:
+    id: ${output.navigationMenu.refresh}
+
+# VERIFYING BANKING CARD
+- runFlow: "../../pages/dashboard/assertBankingCard.yml"
+
+# VERIFYING PROPERTY & DEBT
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_0__"
+    direction: LEFT
+- runFlow: "../../pages/dashboard/assertPropertyAndDebtCard.yml"
+
+# VERIFYING INVESTING
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_1__"
+    direction: LEFT
+- runFlow: "../../pages/dashboard/assertInvestingCard.yml"
+
+# VERIFYING NET WORTH
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_2__"
+    direction: LEFT
+- runFlow: "../../pages/dashboard/assertNetWorthCard.yml"
+
+# NAVIGATING BACK BANKING CARD
+
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_3__"
+    direction: RIGHT
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_2__"
+    direction: RIGHT
+- swipe:
+    from:
+      id: "__CAROUSEL_ITEM_1__"
+    direction: RIGHT
+
+- assertVisible: "Banking"

@@ -1,0 +1,39 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Third in tags flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.settingsMenu}
+- tapOn: ${output.settings.tags}
+
+- tapOn: "addButton"
+- inputText: "  "
+- assertVisible:
+   id: ${output.tag.create}
+   enabled: false
+- tapOn: "Close"
+- runFlow: 
+    file: '../../pages/tags/tag/createTag.yml'
+    env:
+      TAG_NAME: ${output.randomName}
+- tapOn: "${output.randomName}.*"
+# this erase text is a bit flakey currently.
+- eraseText
+- tapOn:
+    id: "tag-name-field"
+- eraseText
+- assertVisible:
+   id: ${output.tag.update}
+   enabled: false
+- tapOn: "Delete Tag"
+- tapOn: "Delete"
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

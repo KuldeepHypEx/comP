@@ -1,0 +1,66 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1052582-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+  - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+  - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C1052582-" + output.randomName,20,5000,"SAVE_FOR_WEDDING")}
+onFlowComplete:
+  - evalScript: ${output.requestGoal.deleteGoals()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-C1052582-" + output.randomName))}
+tags:
+  - simplifi_smoke
+---
+- evalScript: ${output.requestAccount.closeAccount(output.requestAccount.account.id)}
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+# VERIFY HIDE/SHOW SAVINGS GOALS
+- tapOn:
+    text: ${output.accounts.options}
+
+# CHECKING IF SHOW CLOSED ACCOUNTS CHECKBOX IS UNCHECKED
+- runFlow:
+    when:
+      visible:
+        id: "${output.accountsMenuOptions.showClosedAccount}-unchecked"
+    commands:
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertNotVisible: ".*ACCOUNT-C1052582-${output.randomName}"
+      - assertNotVisible: " (Closed)"
+      # CHECKING IF CLOSED ACCOUNTS ARE VISIBLE ON THE UI AFTER SHOW CLOSED ACCOUNTS CHECKBOX IS CHECKED
+      - tapOn:
+          text: ${output.accounts.options}
+      - tapOn:
+          id: "${output.accountsMenuOptions.showClosedAccount}-unchecked"
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertVisible: ".*ACCOUNT-C1052582-${output.randomName}"
+      - assertVisible: " (Closed)"
+# CHECKING IF SHOW CLOSED ACCOUNTS CHECKBOX IS CHECKED
+- runFlow:
+    when:
+      visible:
+        id: "${output.accountsMenuOptions.showClosedAccount}-checked"
+    commands:
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertVisible: ".*ACCOUNT-C1052582-${output.randomName}"
+      - assertVisible: " (Closed)"
+      # CHECKING IF CLOSED ACCOUNTS ARE NOT VISIBLE ON THE UI AFTER SHOW CLOSED ACCOUNTS CHECKBOX IS CHECKED
+      - tapOn:
+          text: ${output.accounts.options}
+      - tapOn:
+          id: "${output.accountsMenuOptions.showClosedAccount}-checked"
+      - tapOn:
+          text: ${output.accountsMenuOptions.close}
+      - assertNotVisible: ".*ACCOUNT-C1052582-${output.randomName}"
+      - assertNotVisible: " (Closed)"
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

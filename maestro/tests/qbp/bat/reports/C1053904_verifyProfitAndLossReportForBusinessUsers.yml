@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+onFlowStart:
+   - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+   - qbp_bat
+---
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- assertVisible:
+   text: ${output.profitAndLoss.title}
+- assertVisible:
+    id: ${output.profitAndLoss.usage}
+- assertVisible:
+   id: ${output.profitAndLoss.dateRange}
+- assertVisible: ${output.profitAndLoss.filter}
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

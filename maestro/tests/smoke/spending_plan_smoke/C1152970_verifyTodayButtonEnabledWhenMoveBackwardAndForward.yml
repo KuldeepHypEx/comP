@@ -1,0 +1,29 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Navigate to Spending plan
+- runFlow: '../../pages/spendingPlan/navigateToSpendingPlan.yml'
+- tapOn: "arrow_right"
+- assertVisible:
+    text: "Today"
+    index: 1
+- tapOn:
+    text: "Today"
+    index: 1
+- tapOn: "arrow_left"
+- assertVisible:
+    text: "Today"
+    index: 1
+- tapOn:
+    text: "Today"
+    index: 1
+
+- runFlow: '../../pages/spendingPlan/assertPageVisible.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+

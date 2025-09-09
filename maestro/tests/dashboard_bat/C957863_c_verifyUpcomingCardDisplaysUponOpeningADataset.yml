@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+
+tags:
+    - dashboard_bat
+---
+- scrollUntilVisible:
+    element: 
+        id: ${output.dashboard.upcomingCard.title}
+    direction: DOWN
+    centerElement: true
+- assertVisible:
+    id: 'upcoming-txn-card-.*'

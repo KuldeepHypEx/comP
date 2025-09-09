@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: "General"
+- assertVisible: "Account"
+- assertVisible: "Quicken ID"
+- assertVisible: "mobileautomation_BAT@quickendev.com"
+- assertVisible: "Subscription Expires"
+- assertVisible: "Early Access"

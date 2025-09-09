@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Add Recurring Series Page"
+- assertVisible:
+    id: "closeButton"
+- assertVisible:
+    id: "ssearch-bar-field-box"
+- assertVisible: "Couldn't find? Add Manually"

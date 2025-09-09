@@ -1,0 +1,38 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    - evalScript: ${output.randomName = output.utilities.createRandomName()}
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    # CREATING NEW BUSINESS
+    - evalScript: ${output.address.setAddress("67910 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestBusiness.createBusiness("C1046221-BUSINESS","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+    - evalScript: ${output.requestBusiness.closeBusiness(output.requestBusiness.business.id)}
+
+onFlowComplete:
+    - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - qbp_sequence
+    - qbp_businesses
+---
+
+# Navigating to Businesses and selecting delete business
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- scrollUntilVisible:
+      element:
+          text: "C1046221-BUSINESS"
+- assertVisible: "C1046221-BUSINESS"
+- tapOn:
+    text: ${"C1046221-BUSINESS " + output.businesses.threedots}
+- tapOn:
+    id: ${output.businessOptions.deleteBusiness}
+
+- tapOn:
+    text: ${output.businessOptions.confirmDelete}
+
+- assertNotVisible: ${output.randomName}
+
+- runFlow:
+      file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,7 @@
+appId: com.quicken.acme
+env:
+  APP_ID: com.quicken.acme
+---
+- launchApp:
+    clearState: true
+- runFlow: "common-bat-navMenu.yml"

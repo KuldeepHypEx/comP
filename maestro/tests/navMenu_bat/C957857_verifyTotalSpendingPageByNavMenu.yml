@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'
+- tapOn: 'Total Spending'
+- runFlow: '../pages/totalSpending/assertPageVisible.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

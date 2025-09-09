@@ -1,0 +1,48 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow:
+    file: '../../pages/upcoming/navigateToUpcoming.yml'
+
+# checking the bullet list 
+- runFlow:
+    file: '../../pages/upcoming/assertListView.yml'
+
+# open options to check is everything is there
+- tapOn: 
+    text: ${output.upcoming.options}
+    index: 1
+
+- runFlow:
+    file: '../../pages/upcoming/assertOptionsForListView.yml'
+
+# need to tap on link to transaction and exit to escape pop up menu --> there is no direct close button yet
+- tapOn: ${output.upcoming.optionsPage.link}
+- tapOn: ${output.upcoming.addBillPage.close}
+
+# move to calender
+- tapOn: ${output.upcoming.calender}
+
+# asserting the calender view list
+- runFlow:
+    file: '../../pages/upcoming/assertCalenderView.yml'
+
+- tapOn: 
+    text: ${output.upcoming.options}
+    index: 1
+
+- runFlow:
+    file: '../../pages/upcoming/assertOptionsForCalenderView.yml'
+
+# need to tap on link to transaction and exit to escape pop up menu --> there is no direct close button yet
+- tapOn: ${output.upcoming.optionsPage.link}
+- tapOn: ${output.upcoming.addBillPage.close}
+
+#return to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

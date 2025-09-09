@@ -1,0 +1,178 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.0.5/schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              [
+                ":PACKAGE:",
+                "!src/**",
+                "!views/**",
+                "!components/**",
+                "!data/**",
+                "!colors",
+                "!colors/**",
+                "!utils/**",
+                "!forms/**",
+                "!assets",
+                "!themes",
+                "!themes/**",
+                "!app-components/**"
+              ],
+              ":BLANK_LINE:",
+              "app-components/**",
+              ":BLANK_LINE:",
+              [
+                "src/**",
+                "views/**",
+                "components/**",
+                "data/**",
+                "colors",
+                "colors/**",
+                "utils/**",
+                "forms/**",
+                "themes",
+                "themes/**",
+                "assets"
+              ],
+              ":BLANK_LINE:",
+              ":PATH:"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "suspicious": {
+        "noExplicitAny": "off",
+        "noDebugger": "off",
+        "noFallthroughSwitchClause": "off",
+        "noArrayIndexKey": "off",
+        "noImplicitAnyLet": "off",
+        "noConfusingVoidType": "off",
+        "noShadowRestrictedNames": "off",
+        "noAssignInExpressions": "off",
+        "noPrototypeBuiltins": "off",
+        "noConsole": "error"
+      },
+      "complexity": {
+        "noForEach": "off",
+        "noStaticOnlyClass": "off",
+        "noUselessSwitchCase": "off",
+        "noCommaOperator": "off"
+      },
+      "style": {
+        "noUselessElse": "off",
+        "useDefaultParameterLast": "off",
+        "useLiteralEnumMembers": "off",
+        "noParameterAssign": "error",
+        "useAsConstAssertion": "error",
+        "useEnumInitializers": "error",
+        "useSelfClosingElements": "error",
+        "useSingleVarDeclarator": "error",
+        "noUnusedTemplateLiteral": "error",
+        "useNumberNamespace": "error",
+        "noInferrableTypes": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "lodash": "No top-level lodash, import the individual bits you need",
+              "react-use": "Do not import top-level react-use, import from react-use/lib/... because we do not want to include nano-css",
+              "src/colors/index.ios": "No platform color imports",
+              "src/colors/index.android": "No platform color imports",
+              "colors/index.ios": "No platform color imports",
+              "colors/index.android": "No platform color imports",
+              "react-native": {
+                "importNames": ["Text", "SafeAreaView"],
+                "message": "Please use SText instead of Text from react-native.\nUse SafeAreaView from react-native-safe-area-context"
+              }
+            }
+          }
+        }
+      },
+      "correctness": {
+        "useYield": "off",
+        "useExhaustiveDependencies": "off",
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error",
+        "useHookAtTopLevel": "error"
+      },
+      "performance": {
+        "noDelete": "off",
+        "noAccumulatingSpread": "off",
+        "noDynamicNamespaceImportAccess": "off"
+      },
+      "nursery": {
+        "useUniqueElementIds": "off",
+        "noNestedComponentDefinitions": "off"
+      }
+    }
+  },
+  "files": {
+    "includes": [
+      "**/src/**/*.tsx",
+      "**/src/**/*.ts",
+      "**/src/**/*.js",
+      "**/src/**/*.jsx",
+      "**/src/**/*.json",
+      "**/__mocks__/**/*.tsx",
+      "**/__mocks__/**/*.ts",
+      "**/__mocks__/**/*.js",
+      "**/__mocks__/**/*.jsx",
+      "**/__mocks__/**/*.json",
+      "**/package.json",
+      "**/biome.json",
+      "**/babel.config.js",
+      "**/.eslintrc.js",
+      "**/jest-setup.ts",
+      "**/jest.config.js",
+      "**/react-native.config.js",
+      "**/tsconfig.json",
+      "**/metro.config.js",
+      "!**/emoji.json",
+      "!**/node_modules",
+      "!**/licenses-npm.json",
+      "!**/android",
+      "!**/ios",
+      "!**/pwa-trusted-web-activity"
+    ]
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "single",
+      "indentStyle": "space",
+      "lineWidth": 120
+    }
+  },
+  "json": {
+    "formatter": {
+      "indentStyle": "space"
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.test.ts",
+        "**/*-test.ts",
+        "**/*.test.tsx",
+        "**/*-test.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ]
+}

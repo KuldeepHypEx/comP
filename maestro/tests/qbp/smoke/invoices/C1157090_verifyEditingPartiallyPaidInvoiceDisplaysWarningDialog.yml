@@ -1,0 +1,80 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67934 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1157089-"+ output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1157089-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1157089-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1157089-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1157089-" + output.randomName,100,
+      true,output.requestBillableItem.category)}
+  # INITIALIZING ITEMS FOR INVOICE
+  #initializeItem(invoiceType,itemId,categoryId,units,rate,businessId,customerId,projectId,tags,isBillable,isTaxable,clearItems)
+  - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,
+      output.requestBillableItem.globalItem.coa["id"],5,
+      output.requestBillableItem.globalItem.rate,
+      output.requestBusiness.business.id,output.requestClient.client.id,
+      output.requestProject.project.id,[],false,true)}
+
+  # CREATING AN INVOICE
+  #createInvoice(transType,accountId,state,subtype)
+  - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","INVOICE","C1157089")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_invoices
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+# MARK INVOICE AS SEND
+- evalScript: ${output.requestInvoice.markAsSend(output.requestInvoice.invoice.id, "INVOICE",
+    output.requestAccount.account.id,"PENDING","INVOICE","C1157089")}
+- runFlow: '../../../pages/invoices/navigateToInvoices.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1157089-" + output.randomName}
+- tapOn: ${"CLIENT-C1157089-" + output.randomName}
+# APPLYING PARTIAL PAYMENT TO THE INVOICE
+- tapOn:
+    id: ${output.invoiceOptions.createTransaction}
+#- tapOn:
+#    id: ${output.payment.paymentAmount}
+- inputText: "20"
+- pressKey: Enter
+- tapOn:
+    text: ${output.payment.apply}
+
+# VERIFYING WARNING MESSAGES
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1157089-" + output.randomName}
+- tapOn: ${"CLIENT-C1157089-" + output.randomName}
+- tapOn:
+    id: ${output.invoiceOptions.viewInvoice}
+- tapOn: "Edit invoice"
+- assertVisible: "Title: Editing a partially paid invoice"
+- assertVisible: "Message: You are modifying an invoice that has already been partially paid. Changes that alter the total amount may leave a different remaining balance than expected."
+- assertVisible: "Continue"
+- assertVisible: "Cancel"
+- tapOn: "Cancel"
+- runFlow: '../../../pages/invoices/invoice/navigateBackFromInvoice.yml'
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

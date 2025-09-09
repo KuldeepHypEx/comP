@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Sign in"
+- assertVisible: "Simplifi"
+- assertVisible: "Create account"
+- assertVisible: "Create a Quicken account to access all Quicken products, including Simplifi."

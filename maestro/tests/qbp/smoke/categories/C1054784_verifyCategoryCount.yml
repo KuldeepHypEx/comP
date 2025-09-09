@@ -1,0 +1,50 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+- tapOn: ${output.transactions.filters}
+
+- runFlow:
+     file: '../../../pages/allTransactions/filterTransactions.yml'
+     env:
+        FILTER_BY_CATEGORIES: "TRUE"
+
+- tapOn:
+    id: ${output.transactionFilter.search}
+
+- pressKey: Enter
+
+- tapOn:
+    text: "Advertising.*"
+
+- tapOn:
+    "Consulting Income.*"
+
+- tapOn:
+    text: "Other Income.*"
+
+- assertVisible: "3 Selected.*"
+
+- tapOn:
+    text: "3 Selected.*"
+
+- assertVisible:
+    id: "Advertising-chip"
+- assertVisible:
+    id: "Consulting Income-chip"
+- assertVisible:
+    id: "Other Income-chip"
+
+- tapOn:
+    id: ${output.transactionFilter.close}
+
+- tapOn:
+    text: ${output.transactionsFilter.close}
+
+- runFlow:
+    file: '../../../pages/navigationMenu/navigateToDashboard.yml'

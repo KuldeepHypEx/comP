@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'    
+- scroll
+- tapOn: 'Net Income by Month'
+- assertVisible: 'Net Income by Month Page'
+- assertVisible: 'Net Income by Month'
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: ${output.reports.filter}
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'
+

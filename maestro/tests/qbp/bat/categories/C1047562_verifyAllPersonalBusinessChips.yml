@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+# Check if All Personal and Business filters are present on the UI
+- assertVisible:
+    id: ${output.categories.searchByAll}
+- assertVisible:
+    id: ${output.categories.searchByPersonal}
+- assertVisible:
+    id: ${output.categories.searchByBusiness}
+
+- tapOn:
+    id: ${output.categories.searchByAll}
+
+# Verifying  All contains both Personal and Business Categories
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "Personal Income"
+
+- runFlow:
+      file: '../../../pages/navigationMenu/scrollDown.yml'
+      env:
+          ELEMENT: "Business Income"
+
+# Verifying Personal contains Personal Categories
+- tapOn:
+    id: ${output.categories.searchByPersonal}
+
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollUp.yml'
+    env:
+      ELEMENT: "Personal Income"
+
+
+# Verifying Business contains Business Categories
+- tapOn:
+    id: ${output.categories.searchByBusiness}
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollUp.yml'
+    env:
+      ELEMENT: "Loan Principal"
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

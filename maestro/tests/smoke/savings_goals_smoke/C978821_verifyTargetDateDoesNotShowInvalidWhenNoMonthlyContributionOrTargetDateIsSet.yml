@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/createGoal.yml'
+    env:
+      target_date: 'No'
+      monthly_contribution: 'No'
+      goal_type: 'Custom'
+      
+- scrollUntilVisible:
+    element:
+      text: "${output.randomName}"
+    direction: DOWN
+- tapOn:
+    text: "${output.randomName}"
+
+- assertNotVisible:
+    text: "Target "
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

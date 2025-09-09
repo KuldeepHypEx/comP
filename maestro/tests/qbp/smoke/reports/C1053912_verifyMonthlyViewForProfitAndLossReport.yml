@@ -1,0 +1,75 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67943 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CATEGORY
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY 65 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+
+  # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE 1,ACCOUNT: ACCOUNT 1, BUSINESS: BUSINESS 1
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 18 - " + output.randomName,-1001,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+
+onFlowComplete:
+  - evalScript: ${output.requestCategory.deleteCategory()}
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- assertVisible: "-$1,001.00"  # Total Net Income (Upper left corner)
+
+# VALIDATING DATE EXPENSE AND NET INCOME (MONTHLY ROW).
+- evalScript: ${output.utilities.formatDateToShortMonthYear(0,0)}
+- assertVisible: ${output.utilities.date}
+- assertVisible: "$1,001.00"   # Expense
+- assertVisible: "-$1,001.00"  # Net Income
+
+# NAVIGATING TO MONTHLY DETAIL PAGE
+- tapOn: "$1,001.00"
+
+- assertVisible: ${output.utilities.date}
+- assertVisible: "-$1,001.00"  # Net Income
+
+- assertVisible: ${"CATEGORY 65 - " + output.randomName}
+- assertVisible:
+           text: "$1,001.00"   # Expense
+           index: 1
+- assertVisible:
+           text: "$1,001.00"   # Total Expense
+           index: 2
+
+# NAVIGATING TO TRANSACTION DETAIL PAGE
+- tapOn:
+     text: "$1,001.00"
+     index: 1
+
+- assertVisible: ${"CATEGORY 65 - " + output.randomName}
+- assertVisible:
+    text: "$1,001.00"
+    index: 1
+- assertVisible: ${".*PAYEE 18 - " + output.randomName}
+- assertVisible:
+    text: ${"CATEGORY 65 - " + output.randomName}
+    index: 2
+
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

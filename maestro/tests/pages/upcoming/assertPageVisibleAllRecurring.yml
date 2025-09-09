@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- assertVisible: "All Active"
+- assertVisible: "Income"
+- assertVisible: "Bills"
+- assertVisible:
+    id: "ssearch-bar"

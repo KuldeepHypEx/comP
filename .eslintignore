@@ -1,0 +1,6 @@
+node_modules/*
+ios/*
+android/*
+quicken-com.react/*
+__mocks__/*
+**/dist/**

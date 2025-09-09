@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+
+# This test case is not Valid. Notifications on Nav menu has been removed.
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.notifications}
+- runFlow: '../pages/notification/assertPageVisibleNotifications.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

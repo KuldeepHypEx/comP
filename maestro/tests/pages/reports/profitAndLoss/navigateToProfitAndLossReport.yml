@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.reports}
+- tapOn: ${output.navigationMenu.reportsList["profitAndLoss"]}

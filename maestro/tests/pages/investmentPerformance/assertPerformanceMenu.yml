@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+
+- assertVisible: ${output.investmentPerformance.defaultMenu.twr}
+- assertVisible: ${output.investmentPerformance.AllAccounts}
+- assertVisible: ${output.investmentPerformance.defaultMenu.lastMonth}

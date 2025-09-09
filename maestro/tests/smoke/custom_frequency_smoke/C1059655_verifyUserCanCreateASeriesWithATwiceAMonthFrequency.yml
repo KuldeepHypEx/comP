@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fourth test in flow
+# Uses recurring series made by 2nd test in flow
+
+- runFlow: 
+    file: '../../pages/upcoming/navigateToSeries.yml'
+    env:
+      series_name: ${output.randomName}
+# DOESN'T FULLY WORK ON ANDROID DUE TO ID ISSUE: SIMPL-22792
+- runFlow: 
+    file: '../../pages/upcoming/editSeriesFrequency.yml'
+    env:
+      new_freq: 'Twice a month'
+
+# Navigating back to overview tab
+- runFlow: '../../pages/upcoming/navigateFromSeriesToOverview.yml'

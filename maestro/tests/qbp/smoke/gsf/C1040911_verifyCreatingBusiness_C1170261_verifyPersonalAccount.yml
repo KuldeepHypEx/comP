@@ -1,0 +1,101 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_smoke_gsf
+---
+
+# LOGGING OFF
+- tapOn:
+    id: profileDrawerButton
+    index: 1
+- tapOn: ${output.profile.signOut}
+- tapOn: "Sign Out"
+
+# RESETTING DATASET, CURRENT DATASET WILL BE DELETED
+- runScript: "../../../../tests/scripts/resetDatasetScript.js"
+
+# LOG IN
+- tapOn:
+    id: 'Sign In'
+
+#USERNAME PREFILLED
+# ENTERING PASSWORD
+- tapOn:
+    text: "Password"
+    index: 0
+- inputText: ${output.signIn.qbpPassword}
+- evalScript: ${output.config.password = output.signIn.qbpPassword}
+- pressKey: Enter
+
+# GSF
+- assertVisible: "Welcome Aboard!"
+- tapOn: "Get Started"
+
+# ADD USER INFO (Form is already prefilled)
+- tapOn: ${output.gsfUserInfo.next}
+
+# ADD BUSINESS
+- tapOn: ${output.gsfAddBusiness.addBusiness}
+
+- runFlow:
+    file: '../../../pages/businesses/business/addBusiness.yml'
+    env:
+      GSF: "true"
+      BUSINESS_NAME: ${output.randomName}
+      INDUSTRY: ${output.business.industries.consultingContracting}
+      BUSINESS_STRUCTURE: ${output.business.businessStructures.soleProprietor}
+      COLOR: ${output.business.colors.blue}
+      EMAIL: ${output.randomName + "@yahoo.com"}
+
+# VERIFY BUSINESS DISPLAYED CORRECTLY
+- assertVisible: ${output.randomName}
+- assertVisible: "Consulting/contracting • Sole Proprietor"
+- assertVisible: ${output.randomName + "@yahoo.com"}
+- tapOn: ${output.gsfSavedBusinesses.next}
+
+# ADD ACCOUNT
+- tapOn: "Continue"
+- tapOn:
+   text: ${output.gsfAddAccount.addAccount}
+   index: 1
+
+- runFlow:
+    file: '../../../pages/accounts/account/addManualAccount.yml'
+    env:
+      ACCOUNT_NAME: ${"ACCOUNT-" + output.randomName}
+      TYPE: "checking"
+      ACCOUNT_BUSINESS: ${output.randomName}
+      AMOUNT: "100000"
+
+
+
+- assertVisible: ${"ACCOUNT-" + output.randomName}
+- tapOn: "Continue"
+- tapOn: "Confirm"
+- tapOn: "Confirm"
+- tapOn: "Let's Go"
+
+#  LOGGING OFF
+- tapOn:
+    id: profileDrawerButton
+    index: 1
+- tapOn: ${output.profile.signOut}
+- tapOn: "Sign Out"
+
+# CREATING NEW DATASET
+- runScript: "../../../../tests/scripts/createDatasetScript.js"
+
+# LOG IN
+- tapOn:
+    id: 'Sign In'
+
+#USERNAME PREFILLED
+# ENTERING PASSWORD
+- tapOn:
+    text: "Password"
+    index: 0
+- inputText: ${output.signIn.qbpPassword}
+- evalScript: ${output.config.password = output.signIn.qbpPassword}
+- pressKey: Enter

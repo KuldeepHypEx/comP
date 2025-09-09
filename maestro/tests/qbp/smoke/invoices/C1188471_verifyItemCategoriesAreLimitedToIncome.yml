@@ -1,0 +1,72 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("90793 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1188471-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1188471-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1188471-" + output.randomName)}
+
+onFlowComplete:
+  - evalScript: ${output.requestInvoice.deleteInvoices()}
+  - evalScript: ${output.requestBillableItem.getGlobalItemsByName("ITEM-C1188471-" + output.randomName)}
+  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_invoices
+---
+
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/invoices/navigateToInvoices.yml'
+
+- tapOn: ${output.invoices.createInvoice}
+- tapOn:
+    id: ${output.invoices.createInvoiceOptions["invoice"]}
+
+
+# SELECT CLIENT
+- tapOn: ${output.invoice.clientProject}
+- tapOn: ${"CLIENT-C1188471-" + output.randomName}
+
+# ADD ITEM
+- tapOn: ${output.invoice.editAddItems}
+- tapOn: "Add Item"
+- tapOn:
+    id: ${output.invoiceItems.name + "0"}
+- tapOn:
+    id: ${output.invoiceItems.search}
+- inputText: ${"ITEM-C1188471-" + output.randomName}
+- pressKey: Enter
+
+- tapOn: "Create.*"
+- tapOn:
+    id: ${output.billableItem.category}
+- assertVisible: "Business Income.*"
+- assertVisible: "Tip Income.*"
+- assertNotVisible: "Advertising.*"
+- assertNotVisible: "Car & Truck.*"
+- assertNotVisible: "Depreciation.*"
+- tapOn:
+    id: ${output.billableItem.close}
+- tapOn:
+    id: ${output.billableItem.close}
+- tapOn:
+    id: ${output.billableItem.close}
+- tapOn:
+    id: ${output.invoiceItems.close}
+
+- runFlow: '../../../pages/invoices/invoice/navigateBackFromInvoice.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

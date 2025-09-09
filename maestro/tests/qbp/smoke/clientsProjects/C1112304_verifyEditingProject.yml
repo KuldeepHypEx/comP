@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating client and project
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67917 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1112304-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1112304-" + output.randomName)}
+  # CREATING PROJECT
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"PROJECT-C1112304")}
+
+onFlowComplete:
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+# Navigating to projects page
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1112304-" + output.randomName + ".*"}
+- scroll
+- tapOn: "PROJECT-C1112304.*"
+
+- tapOn: ${output.projectDetails.options}
+- tapOn: ${output.projectOptions.editProject}
+- longPressOn:
+      id: ${output.project.name}
+- tapOn: 'Select All'
+- eraseText
+- inputText: "UPDATED PROJECT NAME"
+- pressKey: Enter
+- tapOn:
+      id: ${output.project.update}
+- assertVisible: "UPDATED PROJECT NAME"
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/clientDetails/navigateBackToClient.yml'
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

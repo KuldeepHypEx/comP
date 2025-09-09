@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+
+- tapOn:
+    id: "profileDrawerButton"
+    index: 1
+- tapOn: "Sign Out"
+- tapOn: "Sign Out"

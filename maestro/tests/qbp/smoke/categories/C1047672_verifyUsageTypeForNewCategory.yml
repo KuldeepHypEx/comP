@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+- assertVisible: "Personal.*Business"
+
+- tapOn:
+    id: ${output.category.close}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

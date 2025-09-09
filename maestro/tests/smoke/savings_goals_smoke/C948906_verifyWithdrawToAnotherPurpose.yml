@@ -1,0 +1,40 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/createGoal.yml'
+    env:
+      goal_type: 'Custom'
+      
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/contributeToGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+# saves state of detail, like available amount, saved so far, etc.
+- runFlow: '../../pages/savingsGoalOperations/saveGoalDetailState.yml'
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/withdrawFromGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+      withdraw_reason: 'anotherPurpose'
+      withdraw_amount: ${Math.floor(output.randomNumber/4)}
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/checkChangeInDetailPageAfterWithdraw.yml'
+    env:
+      withdraw_type: 'anotherPurpose'
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
+
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

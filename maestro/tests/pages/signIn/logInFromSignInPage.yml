@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+
+---
+
+#sign in when in sign in page.
+- inputText: ${output.signIn.email}
+- evalScript: ${output.config.userName = output.signIn.email}
+- tapOn:
+    text: "Password"
+    index: 0
+- inputText: ${output.signIn.password}
+- evalScript: ${output.config.password = output.signIn.password}
+- pressKey: Enter # Pressing the enter key works on both platforms reliably

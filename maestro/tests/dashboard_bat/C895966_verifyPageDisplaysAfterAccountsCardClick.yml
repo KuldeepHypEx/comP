@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+
+tags:
+  - dashboard_bat
+---
+# commented out this code as it clicks the transaction when scrolling. After sign In app will be on dashboard on top. So no need to scroll UP
+# - scrollUntilVisible:
+#     element: ${output.dashboard.bankingCard.title}
+#     direction: UP
+#     speed: 80
+#     timeout: 30000
+- tapOn: ${output.dashboard.bankingCard.title}
+- runFlow: '../pages/accounts/assertPageVisible.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

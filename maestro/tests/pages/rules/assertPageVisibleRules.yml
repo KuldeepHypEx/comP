@@ -1,0 +1,7 @@
+
+appId: ${APP_ID}
+---
+- assertVisible: "Rules Page"
+- assertVisible: "addButton"
+- assertVisible:
+    id: "ssearch-bar-field-box"

@@ -1,0 +1,62 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_regression
+
+---
+
+- runScript: '../../pages/utilities/script.js'
+
+- runFlow: '../../pages/investments/navigateToInvestmentPage.yml'
+
+- runFlow: '../../pages/investments/createManualAccount.yml'
+
+
+#add cash holding
+
+-  tapOn: ${output.accounts.addAccount}
+
+-  tapOn:
+    id: ${output.investments.addBottomSheet.addCash}
+
+- tapOn:
+    id: "undefined-field-box"
+
+-  inputText: ${output.randomNumber}
+
+- tapOn: ${output.manualAsset.confirm}
+
+
+#need conditional due to articles containing cash get clicked in ios but not in android
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - scrollUntilVisible:
+          element: ".*Cash.*"
+
+      - tapOn: ".*Cash.*"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+    - scrollUntilVisible:
+        element: "attach_money Cash.*"
+
+    - tapOn: "attach_money Cash.*"
+
+
+
+- assertVisible: ".*${output.randomNumber}.*"
+
+- runFlow: '../../pages/investments/navigateBackToInvestments.yml'
+
+#clean up
+- runFlow: '../../pages/investments/deleteManualAccount.yml'
+
+#back to dashboard
+- runFlow: '../../pages/settings/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

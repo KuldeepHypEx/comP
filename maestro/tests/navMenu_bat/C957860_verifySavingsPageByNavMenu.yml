@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'
+- scroll
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # IOS
+    commands:
+      - tapOn:
+          text: 'Savings'
+          index: 1
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+          text: 'Savings'
+
+- assertVisible: 'Savings Page'
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: 'Balance in savings'
+- assertVisible: ${output.reports.filter}
+# - assertVisible: 'Balance end of months' # does not appear for zero state
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

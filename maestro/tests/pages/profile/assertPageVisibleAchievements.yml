@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: "Achievements-title"
+- assertVisible: "Achievements"
+- assertVisible: "Up next"
+- assertVisible: "You're well on your way! Here are the next badges you'll earn."
+- assertVisible: "Prepped for Prosperity"
+- assertVisible: "Set up some of Simplifi's goal & monitoring tools"
+- scroll
+- assertVisible: "Added an Account"
+- assertVisible: "Setup Spending Plan"
+- scroll
+- assertVisible: "Created a Savings Goal"
+- assertVisible: "Created a Watchlist"
+- assertVisible: "Calm and in Control"
+- assertVisible: "Log in to Simplifi at least one time each week"
+- scroll
+- assertVisible: "Savvy Spender"
+- assertVisible: "Stay within your Spending Plan"
+- scroll
+- assertVisible: "Sensational Saver"
+- assertVisible: "Reach 100% in your savings goals"

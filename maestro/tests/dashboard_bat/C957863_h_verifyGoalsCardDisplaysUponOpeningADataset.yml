@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+
+tags:
+    - dashboard_bat
+---
+- scrollUntilVisible:
+    element:
+        id: "^Goal.*"
+    direction: DOWN
+    timeout: 50000
+    speed: 30
+    centerElement: true
+- runFlow: '../pages/savingsGoal/assertPageVisibleGoals.yml'

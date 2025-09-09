@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+---
+- assertVisible: 
+    id: ${output.investments.title}
+- assertVisible: 'Holdings'
+- assertVisible: 'Balances'
+- assertVisible: 'Performance'
+- assertVisible: 'All accounts'
+- assertVisible: "attach_money"
+- assertVisible: "auto_graph"
+- assertVisible: 'Market value'
+- assertVisible: 'Related news'
+- assertVisible: 'Symbol'
+- assertVisible: "sort"
+- assertVisible: "Total value"
+- assertVisible: "Day change"
+- assertVisible: "Gain"
+- assertVisible: "addButton"

@@ -1,0 +1,24 @@
+pre-commit:
+  parallel: true
+  commands:
+    eslint:
+      glob: "src/*.{js,ts,jsx,tsx}"
+      run: pnpm eslint --cache {staged_files}
+    tsc:
+      glob: "src/*.{js,ts,jsx,tsx}"
+      run: pnpm tsc
+    jest:
+      glob: "src/*.{js,ts,jsx,tsx,snap}"
+      run: TZ=UTC pnpm test -- --findRelatedTests {staged_files} --passWithNoTests
+    biome:
+      glob: "src/*.{js,ts,jsx,tsx}"
+      run: pnpm biome check --write --staged src && git update-index --again
+    circular:
+      glob: "src/*.{js,ts,jsx,tsx}"
+      run: pnpm circular
+    kmpTest:
+      glob: "sharedKt/*"
+      run: cd sharedKt; ./gradlew spotlessApply jvmTest
+    swiftFormat:
+      glob: "ios/**/*.swift"
+      run: xcrun swift-format --in-place {staged_files}

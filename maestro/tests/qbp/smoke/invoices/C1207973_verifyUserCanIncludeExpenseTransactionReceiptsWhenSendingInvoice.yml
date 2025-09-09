@@ -1,0 +1,125 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67934 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1207973-"+ output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1207973-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1207973-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1207973-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+onFlowComplete:
+  - evalScript: ${output.requestInvoice.deleteInvoices()}
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_invoices
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+# CREATE TRANSACTION WITH AN ATTACHMENT
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+- tapOn:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.addTransaction.payee}
+- tapOn:
+    id: ${output.transPayee.search}
+- inputText: "PAYEE-C1207973"
+- tapOn:
+    id: ${output.transPayee.save}
+- tapOn:
+    id: ${output.addTransaction.amount}
+- inputText: "1000"
+- pressKey: Enter
+- tapOn:
+    id: ${output.addTransaction.account}
+- tapOn: ${"ACCOUNT-C1207973-" +output.randomName}
+- tapOn:
+    id: ${output.addTransaction.clientProject}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"CLIENT-C1207973-" + output.randomName}
+- tapOn: ${"CLIENT-C1207973-" + output.randomName}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.addTransaction.attachment}
+      ID: "TRUE"
+- tapOn:
+    id: ${output.addTransaction.attachment}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: "Open camera"
+      - tapOn:
+          id: "com.android.camera2:id/shutter_button"
+      - tapOn:
+          id: "com.android.camera2:id/done_button"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+          text: "From library"
+      - tapOn:
+          point: "17%,21%" # Taps on the first photo, using point because LambdaTest platform has different photos on their devices
+- tapOn:
+    id: ${output.addTransaction.create}
+
+# NAVIGATE TO CLIENT PAGE AND ADD TRANSACTION TO THE CLIENT
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1207973-" + output.randomName + ".*"}
+- tapOn: ${"CLIENT-C1207973-" + output.randomName + ".*"}
+
+- scroll
+- scroll
+- scroll
+
+- tapOn:
+    text: ${output.clientDetails.addInvoice}
+- tapOn:
+    text: "Ready to Bill Items"
+
+- scroll
+- scroll
+- assertVisible:
+    id: ${output.invoice.includeAttachments}
+#- tapOn:
+#    text: "Navigate Up"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: 'Navigate up'
+      - tapOn:
+          text: "Navigate UP"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+         text: 'Client'
+      - tapOn:
+         text: "Clients"
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

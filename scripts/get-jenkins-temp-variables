@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+
+NOCOLOR=`tput sgr0`
+RED=`tput setaf 1`
+BLUE=`tput setaf 6`
+
+# Check for required environment variables
+if [ -z "${AWS_ACCOUNT_NUMBER_DEV}" ] || [ -z "${AWS_ACCOUNT_NUMBER_PROD}" ] || [ -z "${AWS_USERNAME}" ]; then
+   echo "${RED}ERROR: No AWS_USERNAME, AWS_ACCOUNT_NUMBER_DEV or AWS_ACCOUNT_NUMBER_PROD environment variables set${NOCOLOR}"
+   exit 1
+fi
+
+# Check environment specified
+if [ -z "$1" ]; then
+   echo "${RED}ERROR: Must specify environment - test, bld, qa, stg, preprod, pre or prod${NOCOLOR}"
+   exit 1;
+fi
+
+# Check environment is correct
+if [ "$1" != "test" ] && [ "$1" != "bld" ] && [ "$1" != "qa" ] && [ "$1" != "stg" ] && [ "$1" != "preprod" ] && [ "$1" != "pre" ] && [ "$1" != "prod" ]; then
+    echo "${RED}ERROR: $1 is not a valid environment \(must be test, bld, qa, stg, preprod, pre or prod\)${NOCOLOR}"
+    exit 1;
+fi
+
+# Export the correct AWS S3 bucket name based on given environment
+if [ "$1" != "pre" ] && [ "$1" != "prod" ]; then
+    export AWS_BUCKET=${AWS_BUCKET_DEV}
+else
+    if [ "$1" == "prod" ]; then
+        export AWS_BUCKET=${AWS_BUCKET_PROD}
+    else
+        export AWS_BUCKET=${AWS_BUCKET_PRE}
+    fi
+fi
+echo "export AWS_BUCKET=$AWS_BUCKET" > /tmp/temp-variables-$2
+
+
+# Export the correct AWS profile and account number & Save the credentials and bucket name to the /tmp/temp-credentials-<env> file
+if [ "$1" != "pre" ] && [ "$1" != "prod" ]; then
+    export AWS_PROFILE=dev-quickencs
+    export AWS_ACCOUNT_NUMBER=${AWS_ACCOUNT_NUMBER_DEV}
+    source scripts/fetch-aws-profile --profile=${AWS_PROFILE} > /tmp/temp-credentials-$2
+else
+    export AWS_PROFILE=quickencs
+    export AWS_ACCOUNT_NUMBER=${AWS_ACCOUNT_NUMBER_PROD}
+    source scripts/fetch-aws-profile --profile=${AWS_PROFILE} > /tmp/temp-credentials-$2
+fi
+
+
+
+
+
+

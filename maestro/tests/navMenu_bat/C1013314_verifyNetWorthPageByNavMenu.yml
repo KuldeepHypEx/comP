@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'
+- scroll      
+- tapOn: "Net Worth"
+- runFlow: '../pages/reports/assertPageVisibleNetWorth.yml'
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'
+
+
+

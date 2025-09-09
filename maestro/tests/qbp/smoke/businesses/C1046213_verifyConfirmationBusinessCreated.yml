@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript:  ${output.requestAccessToken.getAccessToken()}
+  - evalScript:  ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.requestBusiness.getBusinessByName("BUSINESS-C1046213-" + output.randomName)}
+  - evalScript: ${output.requestBusiness.deleteBusinesses([output.requestBusiness.business.id])}
+tags:
+  - qbp_smoke
+  - qbp_businesses
+---
+- runFlow: '../../../pages/businesses/navigateToBusiness.yml'
+- runFlow:
+    file: '../../../pages/businesses/business/addBusiness.yml'
+    env:
+      BUSINESS_NAME: ${"BUSINESS-C1046213-" + output.randomName}
+      INDUSTRY: ${output.business.industries.consultingContracting}
+      BUSINESS_STRUCTURE: ${output.business.businessStructures.soleProprietor}
+      COLOR: ${output.business.colors.red}
+      EMAIL: ${output.randomName + "@yahoo.com"}
+
+- scrollUntilVisible:
+    element:
+      text: ${"BUSINESS-C1046213-" + output.randomName}
+- assertVisible: ${"BUSINESS-C1046213-" + output.randomName}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

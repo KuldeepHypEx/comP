@@ -1,0 +1,60 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fourth and final flow to execute
+# Saves planned amount in temp var
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp. tempVar1 = maestro.copiedText}
+- tapOn: ${output.spendingPlan.nextMonth}
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp. tempVar2 = maestro.copiedText}
+- tapOn: ${output.spendingPlan.prevMonth}
+- tapOn: ${output.spendingPlan.plannedLabel}
+# Deletes planned spending Expense
+- runFlow:
+    file: '../../pages/spendingPlan/deletePlannedSpendingExpense.yml'
+    env:
+        expense_type: 'one-time'
+        expense_name: 'Car insurance'
+- assertNotVisible: Car Insurance
+- tapOn:
+    id: ${output.spendingPlan.plannedSpending.back}
+# Stores updated planned amount in temp variable
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp. tempVar3 = maestro.copiedText}
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar1
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar3
+# Checks that new planned spending gets back amount of deleted one time payment
+- assertTrue: ${output.temp. tempVar3 == (output.temp. tempVar1 + output.randomNumber).toFixed(2)}
+- tapOn: ${output.spendingPlan.nextMonth}
+- copyTextFrom: 
+    id: ${output.spendingPlan.plannedAmount}
+- evalScript: ${output.temp. tempVar4 = maestro.copiedText}
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar2
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar4
+# Checks that next month is unnafected by deleted one time payment
+- assertTrue: ${output.temp. tempVar2 == output.temp. tempVar4}
+- tapOn: ${output.spendingPlan.prevMonth}
+# Navigate back to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

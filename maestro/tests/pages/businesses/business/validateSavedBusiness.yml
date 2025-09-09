@@ -1,0 +1,163 @@
+appId: ${APP_ID}
+---
+
+- runFlow:
+    when:
+      true: ${TITLE != null}
+    commands:
+      - assertVisible:
+          text: ${TITLE}
+
+- runFlow:
+    when:
+      true: ${BUSINESS_NAME != null}
+    commands:
+      - assertVisible:
+          text: ${BUSINESS_NAME}
+
+- runFlow:
+    when:
+      true: ${INDUSTRY != null}
+    commands:
+      - assertVisible:
+          text: ${INDUSTRY}
+
+- runFlow:
+    when:
+      true: ${COLOR != null}
+    commands:
+      - assertVisible:
+          text: ${COLOR}
+
+- runFlow:
+    when:
+      true: ${UPLOAD_LOGO != null}
+    commands:
+      - assertVisible:
+          text: ${UPLOAD_LOGO}
+
+- runFlow:
+    when:
+      true: ${BUSINESS_STRUCTURE != null}
+    commands:
+      - assertVisible:
+          text: ${BUSINESS_STRUCTURE}
+
+- runFlow:
+    when:
+      true: ${TAX_FORM != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${TAX_FORM}
+      - assertVisible:
+          text: ${TAX_FORM}
+
+- runFlow:
+    when:
+      true: ${ACCOUNTING_TYPE != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${ACCOUNTING_TYPE}
+      - assertVisible:
+          text: ${ACCOUNTING_TYPE}
+          selected: true
+
+- runFlow:
+    when:
+      true: ${ACCOUNTING_INFO != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${ACCOUNTING_INFO}
+      - tapOn:
+          text: ${ACCOUNTING_INFO}
+      - assertVisible:
+          text: "Records revenue when cash is received and expenses when cash is paid out."
+      - swipe:
+          element:
+            id: ${output.business.accountingInfo}  
+          direction: down
+
+- runFlow:
+    when:
+      true: ${EMAIL != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${EMAIL}
+      - assertVisible:
+          text: ${EMAIL}
+
+- runFlow:
+    when:
+      true: ${PHONE != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${PHONE}
+      - assertVisible:
+          text: ${PHONE}
+
+- runFlow:
+    when:
+      true: ${STREET_ADDRESS != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${STREET_ADDRESS}
+      - assertVisible:
+          text: ${STREET_ADDRESS}
+
+- runFlow:
+    when:
+      true: ${STREET_ADDRESS_2 != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${STREET_ADDRESS_2}
+      - assertVisible:
+          text: ${STREET_ADDRESS_2}
+
+- runFlow:
+    when:
+      true: ${CITY != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${CITY}
+      - assertVisible:
+          text: ${CITY}
+
+- runFlow:
+    when:
+      true: ${STATE != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${STATE}
+      - assertVisible:
+          text: ${STATE}
+
+- runFlow:
+    when:
+      true: ${ZIP_CODE != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${ZIP_CODE}
+      - assertVisible:
+          text: ${ZIP_CODE}
+
+
+- runFlow:
+    when:
+      true: ${UPDATE != null}
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: ${UPDATE}
+      - assertVisible:
+          text: ${UPDATE}
+

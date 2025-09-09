@@ -1,0 +1,44 @@
+appId: ${APP_ID}
+---
+# CLICKING CUSTOM ADD BUTTON DOESN'T WORK FOR IOS UNTIL ID IS FIXED
+# parameters: custom: 'yes' or 'no'
+# company_ticker: ticker of company if not custom holding
+# parameters: account_name: name of account you want to put holding in. Only needed if theres multiple manual accounts
+- runScript: '../utilities/script.js'
+- tapOn: 
+    id: ${output.investments.addButton}
+- tapOn: 
+    id: ${output.investments.addBottomSheet.addHoldings}
+- tapOn: 
+    id: ${output.investmentsOperations.createHolding.accounts}
+# - runFlow:
+#     when:
+#       visible: "Bottom sheet handle"
+#     commands:
+#         - tapOn: ${account_name}
+- tapOn: ${output.investmentsOperations.createHolding.companyName}
+- tapOn: ${output.investmentsOperations.createHolding.companyNameSearchBar}
+- runFlow:
+    when:
+      true: ${custom == 'yes'}
+    commands:
+        - inputText: 'aa${output.randomName}'
+        - pressKey: Enter
+        - tapOn: 
+            id: ${output.investmentsOperations.createHolding.addCustomHolding}
+        - tapOn: ${output.investmentsOperations.createHolding.shareQuantity}
+        - inputText: ${Math.floor(output.randomNumber/2)}
+        - pressKey: Enter
+        - tapOn: ${output.investmentsOperations.createHolding.pricePerShare}
+        - inputText: ${Math.floor(output.randomNumber)}
+        - pressKey: Enter
+- runFlow:
+    when:
+      true: ${custom == 'no'}
+    commands:
+        - inputText: ${company_ticker}
+        - pressKey: Enter
+        - tapOn: '${company_ticker}     .*'
+        - tapOn: ${output.investmentsOperations.createHolding.shareQuantity}
+        - inputText: ${Math.floor(output.randomNumber/2)} 
+- tapOn: ${output.investmentsOperations.createHolding.add}

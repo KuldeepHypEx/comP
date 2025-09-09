@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in flow
+- runFlow: '../../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.recurringSeries}
+- assertVisible: ${output.recurringSeries.seriesDetail.payee}
+- assertVisible: ${output.recurringSeries.seriesDetail.nextDueAmount}
+- assertVisible: ${output.recurringSeries.seriesDetail.amount}
+- assertVisible: ${output.recurringSeries.seriesDetail.recurringFrequency}
+- tapOn: "Settings, back"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

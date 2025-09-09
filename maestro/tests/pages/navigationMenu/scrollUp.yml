@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+---
+- runFlow:
+      when:
+          true: ${ID == null }
+      commands:
+            - scrollUntilVisible:
+                element:
+                  text: ${ELEMENT}
+                direction: UP
+                timeout: 60000
+                speed: 30
+                centerElement: true
+
+            - assertVisible: ${ELEMENT}
+
+- runFlow:
+      when:
+          true: ${ID != null }
+      commands:
+        - scrollUntilVisible:
+              element:
+                  id: ${ID}
+              direction: UP
+              timeout: 60000
+              speed: 30
+              centerElement: true
+
+        - assertVisible:
+              id: ${ID}

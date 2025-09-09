@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+---
+# parameter has to be a 1,2, or 3
+- tapOn: 
+    id: ${output.watchlist.add}
+- tapOn: ${output.watchlistOperations.create.payeeButton}
+- tapOn: 
+    id: ${output.watchlistOperations.create.enterName}
+- inputText: ${output.randomName}
+- pressKey: Enter
+- tapOn:
+    id: ${output.watchlistOperations.create.selectPayee}
+- runFlow:
+    when:
+      true: ${NUM_PAYEES == 1}
+    commands: 
+      - tapOn: "Ace Hardware"
+- runFlow:
+    when:
+      true: ${NUM_PAYEES == 2}
+    commands: 
+      - tapOn: "Ace Hardware"
+      - tapOn: "Albertsons"
+- runFlow:
+    when:
+      true: ${NUM_PAYEES == 3}
+    commands: 
+      - tapOn: "Ace Hardware"
+      - tapOn: "Albertsons"
+      - tapOn: "Amazon"
+- tapOn: ${output.watchlistOperations.create.apply}
+- tapOn: 
+    id: ${output.watchlistOperations.create.create}

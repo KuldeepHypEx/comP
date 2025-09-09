@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+# - assertVisible: 'Total Spending Page'
+- assertVisible: 'Total Spending Page'
+- assertVisible: ${output.reports.breakdown}
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: 'Total Expenses'
+- assertVisible: 'Filter'

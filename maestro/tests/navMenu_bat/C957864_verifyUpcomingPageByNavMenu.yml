@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.upcoming}
+- runFlow: '../pages/upcoming/assertPageVisible.yml'
+
+# Verify Cash Flow Page
+- tapOn: ${output.upcoming.cashFlowTab}
+- runFlow: '../pages/upcoming/assertPageVisibleCashFlow.yml'
+
+# Verify All Recurring page
+- tapOn: ${output.upcoming.allRecurringTab}
+- runFlow: '../pages/upcoming/assertPageVisibleAllRecurring.yml'
+
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,52 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow:
+    file: '../../pages/upcoming/navigateToUpcoming.yml'
+
+# add manually recurring series
+- tapOn: ${output.upcoming.addButton}
+- tapOn: ${output.upcoming.addBillPage.addManually}
+
+# create a new series
+- runFlow:
+    file: '../../pages/seriesOperations/createASeries.yml'
+    env:
+      series_name: ${output.randomName}
+      amount: ${output.randomNumber}
+      account_name: '401K'
+
+- tapOn: ${output.upcoming.addBillPage.close}
+
+# test everything under next
+# assertions for "Next" reminders section
+- assertVisible:
+    text: "Next"
+- tapOn:
+    text: "All Series"
+- tapOn:
+    id: ${output.upcoming.allRecurringPage.search}
+- inputText: ${series_name}
+- tapOn:
+    id: "payee-${series_name}"
+- assertVisible:
+    text: "${output.randomName}" 
+
+ #delete series created 
+- tapOn:
+    id: ${output.seriesDetails.options}
+- tapOn:
+    id: ${output.seriesDetails.optionsBottomSheet.delete}
+- tapOn: ${output.seriesDetails.delete}
+- assertNotVisible:
+    id: "payee-${series_name}"
+- tapOn: ${output.upcoming.allRecurringPage.clearSearch}
+
+#return to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

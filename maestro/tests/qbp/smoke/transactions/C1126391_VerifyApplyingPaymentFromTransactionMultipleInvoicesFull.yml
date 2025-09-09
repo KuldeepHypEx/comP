@@ -1,0 +1,102 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+  # CREATING SETUP
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67934 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1126391-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+  # CREATING BANK
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1126391-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Anastasiia","Kudriashova",output.requestBusiness.business.id,"CLIENT-C1126391-" + output.randomName)}
+
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1126391-" + output.randomName,"ACCOUNTS_RECEIVABLE","BUSINESS",output.requestBusiness.business.id,0)}
+
+  # CREATING CATEGORY AND GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1126391-" + output.randomName,100,false,output.requestBillableItem.category)}
+
+  # CREATING FIRST INVOICE
+  - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,output.requestBillableItem.globalItem.coa["id"],5,output.requestBillableItem.globalItem.rate,output.requestBusiness.business.id,output.requestClient.client.id,"",[],false,false)}
+  - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","INVOICE","INVOICE-C1126391-A-" + output.randomName)}
+
+  # CREATING SECOND INVOICE
+  - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,output.requestBillableItem.globalItem.coa["id"],5,output.requestBillableItem.globalItem.rate,output.requestBusiness.business.id,output.requestClient.client.id,"",[],false,false)}
+  - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","INVOICE","INVOICE-C1126391-B-" + output.randomName)}
+
+  # CREATING TRANSACTION
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.accountIds[0],"TRANS1-C1126391-" + output.randomName,+1500,"CLEARED",{type:"CATEGORY",id:output.requestCategory.category.id},true,output.requestClient.client.id,output.requestBusiness.business.id)}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript: ${output.requestInvoice.deleteInvoices()}
+  - evalScript: ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript: ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+
+tags:
+  - qbp_smoke
+  - qbp_invoices
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+# Step 1: Mark both invoices as Sent
+- evalScript: ${output.requestInvoice.markAsSend(output.requestInvoice.invoices[0].id)}
+- evalScript: ${output.requestInvoice.markAsSend(output.requestInvoice.invoices[1].id)}
+
+# Step 2: Navigate to Transactions screen
+- runFlow: '../../../pages/allTransactions/navigateToAllTransactions.yml'
+
+# Step 3: Find and tap on Business Income transaction
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"transaction-row-" + output.requestTransaction.transaction.id}
+      ID: "TRUE"
+- tapOn:
+    id: ${"transaction-row-" + output.requestTransaction.transaction.id}
+
+
+# Step 4: Select 'Invoice Payment'
+- evalScript: ${ID=null}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "${output.addTransaction.invoicePayment}"
+- tapOn:
+      text: ${output.addTransaction.invoicePayment}
+
+# Step 5: Tap 'Update' 
+- tapOn:
+    id: ${output.addTransaction.update}
+
+# Step 6: Tap 'Apply Payment'
+- tapOn:
+    text: ${output.applyPayment.applyPayment}
+
+# Step 7: Confirm payment by clicking 'Apply'
+- tapOn:
+    text: ${output.applyPayment.apply}
+
+# Step 8: Assert that both invoices are marked as Paid
+- assertVisible:
+    text: "Paid"
+    index: 0
+- assertVisible:
+    text: "Paid"
+    index: 1
+  
+# Step 9: Return to Dashboard
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

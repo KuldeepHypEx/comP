@@ -1,0 +1,79 @@
+# Define the version of the configuration file
+version: "0.2"
+# Enable autosplit for test execution
+autosplit: true
+# Specify the target platform for test execution (Android in this case)
+runson: android
+# Set the concurrency level for test execution (2 devices in parallel)
+concurrency: 10
+# Test discovery configuration
+testDiscovery:
+  # Command to discover tests from the test.txt file
+  command: grep -rlw --include="*.yml" -E "qbp_smoke" maestro/tests
+  # Test discovery mode can be static/dynamic
+  mode: static
+  # Test type is raw (custom test implementation)
+  type: raw
+# Command to run the tests using the testRunnerCommand
+testRunnerCommand: maestro/runTestAndroid.sh $test
+# Only report the status of the test framework
+#frameworkStatusOnly: true
+# Enable dynamic allocation of resources
+#dynamicAllocation: true
+# Pre-install required dependencies using pip
+# will need java and maestro inside the container
+pre:
+  - chmod +x maestro/setup.sh
+  - chmod +x maestro/runTestAndroid.sh
+  - maestro/setup.sh
+env:
+  MAESTRO: true
+  MAESTRO_CLI_NO_ANALYTICS: 1
+  MAESTRO_LOGS_DIR: MaestroLogs
+  CI: 1
+captureScreenRecordingForScenarios: true
+# Test framework configuration
+framework:
+  # Name of the test framework (raw in this case)
+  name: raw
+  args:
+    # Network Logs
+    network: false
+    # List of devices to run tests on (two Pixel 5 devices in this case)
+    # devices: ["Pixel 8", "Pixel 8", "Pixel 7"]
+    devices: ["Galaxy S24 Plus-14"]
+    # Enable or disable video recording support
+    video: true
+    # Enable or disable device log support
+    deviceLog: true
+    # network: true
+    # App ID to be installed (mandatory field, using <app_id>)
+    appId: lt://APP_ID
+    # Build name for identification on the automation dashboard
+    buildName: maestro-t1
+    # All devices are in a private cloud
+    privateCloud: false
+    # Timeout for device queue
+    queueTimeout: 600
+    # Configuration fields specific to running raw tests
+    region: us
+    disableReleaseDevice: true
+    isRealMobile: false
+    reservation: false
+    platformName: android
+jobLabel: ['HyperExecute', 'Maestro', 'Real Device']
+mergeArtifacts: true
+uploadArtefacts:
+  - name: MaestroLogs
+    path:
+      - MaestroLogs/**
+project:
+  name: projectName
+differentialUpload:
+  enabled: true #true/false
+  ttlHours: 50 #int value, with possible range of values [1 hour to 360 hours]
+globalTimeout: 150
+testSuiteTimeout: 150
+testSuiteStep: 15
+retryOnFailure: true
+maxRetries: 1

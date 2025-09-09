@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Net Worth Page"
+- assertVisible: "Net Worth"
+- assertVisible:
+    id: ${output.reports.datePicker}
+- assertVisible: ${output.reports.filter}
+- assertVisible: "Month"

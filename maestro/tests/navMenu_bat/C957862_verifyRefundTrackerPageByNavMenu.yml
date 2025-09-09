@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: 'Reports'
+- scroll    
+- tapOn: ${output.navigationMenu.refundTracker}
+- runFlow: "../pages/reports/assertPageVisibleRefundTrackerZeroState.yml"
+# - tapOn:
+#     id: ${output.navigationMenu.menuIcon}
+# - runFlow: "../pages/navigationMenu/navigateToDashboardFromRefundTracker.yml"
+
+# # Make sure dashboard is reset to be at very top as to not mess up next test case
+# - scrollUntilVisible:
+#     element: ${output.dashboard.bankingCard.title}
+#     direction: UP
+#     speed: 80
+#     timeout: 40000
+
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

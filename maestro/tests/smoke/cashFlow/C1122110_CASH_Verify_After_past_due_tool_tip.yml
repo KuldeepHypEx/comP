@@ -1,0 +1,14 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.allTransactions}
+- tapOn: ${output.transactions.projectedcashFlowButton}
+- tapOn: ${output.projectedCashFlow.toolTipInfoButton}
+- runFlow: '../../pages/projectedCashFlow/assertPastDueToolTip.yml' 

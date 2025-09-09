@@ -1,0 +1,49 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+onFlowComplete:
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript:  ${output.requestAccount.getAccountsByName("842 36th Ave")}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.accountIds)}
+tags:
+ - simplifi_smoke
+---
+- runFlow: '../../pages/accounts/navigateToAccounts.yml'
+# CREATE ZILLOW ASSET ACCOUNT
+- tapOn:
+    id: ${output.accounts.addAccount}
+- tapOn:
+    text: ${output.addAccounts.addAsset}
+- tapOn:
+    text: ${output.trackAssets.realEstate}
+- tapOn:
+    id: ${output.addRealEstate.search}
+- inputText: "842 36th ave San Francisco CA 94121"
+- pressKey: Enter
+- tapOn:
+    id: "842 36th Ave San Francisco CA 94121-0"
+- tapOn:
+    text: "Continue"
+- tapOn:
+    text: ${output.realEstateConfirm.confirm}
+- tapOn:
+    text: "Dismiss"
+
+# VERIFY UPDATE BUTTON IS PRESENT
+- runFlow:
+    file: '../../pages/settings/navigateBackToSettings.yml'
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.accounts}
+- runFlow:
+    file: '../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "842 36th Ave"
+- tapOn:
+    text: "842 36th Ave"
+
+- assertVisible: "Last updated just now"
+- runFlow: '../../pages/accounts/navigateBackToAccounts.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

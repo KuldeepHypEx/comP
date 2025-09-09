@@ -1,0 +1,19 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fifth in flow
+- tapOn: "Car Insurance"
+- tapOn: ${output.category.deleteCategory}
+- assertVisible: "You have.*transactions and.*scheduled transaction assigned to Car Insurance"
+- tapOn: ${output.category.cancelDeleteCategory}
+- tapOn: 
+    id: ${output.category.close}
+- runFlow:
+    file: '../../pages/navigationMenu/navigateBackToSettings.yml'
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

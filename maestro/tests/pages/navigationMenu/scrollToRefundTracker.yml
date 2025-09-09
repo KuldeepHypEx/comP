@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    centerElement: true
+    element: ${output.navigationMenu.refundTracker}
+    direction: DOWN
+

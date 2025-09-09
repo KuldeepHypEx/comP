@@ -1,0 +1,15 @@
+appId: com.quicken.acme
+env:
+  APP_ID: com.quicken.acme
+---
+- runFlow: '../loadPages.yml'
+- runFlow:
+    when:
+      notVisible:
+        id: profileDrawerButton
+    commands:
+     - launchApp:
+        clearState: true
+        
+     - runFlow: '../loadPages.yml'
+     - runFlow: '../signIn/authenticate.yml'

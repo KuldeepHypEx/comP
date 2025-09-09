@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+- tapOn:
+    id:  ${output.category.subCategorySelect}
+- tapOn: "Advertising.*"
+- tapOn: ${output.category.create}
+- assertVisible: "Name is required"
+
+- tapOn:
+    id: ${output.category.close}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+

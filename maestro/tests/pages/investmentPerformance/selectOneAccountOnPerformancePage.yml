@@ -1,0 +1,9 @@
+appId: ${APP_ID}
+---
+
+- tapOn: ${output.investments.performanceTab.performance}
+- tapOn: ${output.investmentPerformance.AllAccounts}
+- tapOn: ${output.investmentPerformance.checkboxAccount}
+- tapOn: "check_box_outline_blank JF Investments"
+- tapOn: ${output.investmentPerformance.applyButton}
+

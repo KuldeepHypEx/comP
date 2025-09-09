@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: 'All accounts Page'
+- assertVisible: 'Net Worth'
+- assertVisible: '^Balance.*'
+- assertVisible: 'See All Transactions'
+- assertVisible: "addButton"
+- assertVisible: "Options"

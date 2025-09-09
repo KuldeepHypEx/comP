@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+
+unset AWS_ACCESS_KEY_ID
+unset AWS_SECRET_ACCESS_KEY
+unset AWS_ACCOUNT_ALIAS
+
+NO_COLOR=`tput sgr0`
+RED=`tput setaf 1`
+BLUE=`tput setaf 6`
+YELLOW=`tput setaf 11`
+
+usage () {
+    echo "${BLUE}Usage BASH: rollback -env <environment> -backup <backup_filename>${NO_COLOR}"
+    echo "${BLUE}Usage  NPM: npm run rollback:<environment> -- -b <backup_filename${NO_COLOR}>"
+}
+
+POSITIONAL=()
+while [[ $# -gt 0 ]]
+do
+key="$1"
+
+case ${key} in
+    -h|--help)
+    help=1
+    shift # past argument
+    ;;
+    -e|-env|-environment)
+    env="$2"
+    shift # past argument
+    shift # past value
+    ;;
+    -b|--backup)
+    backup="$2"
+    shift # past argument
+    shift # past value
+    ;;
+    *)    # unknown option
+    POSITIONAL+=("$1") # save it in an array for later
+    shift # past argument
+    ;;
+esac
+done
+set -- "${POSITIONAL[@]}" # restore positional parameters
+
+if [ "$help" == "1" ]; then
+    usage
+    exit 0;
+fi
+
+# Get credentials environment (either dev or prod)
+if [ "$2" == "prod" ] || [ "$2" == "pre" ]; then
+    credEnv='prod'
+else
+    credEnv='dev'
+fi
+
+
+# get temporary session variables
+export AWS_BUCKET_DEV=app-${env}.quickencs.com
+export AWS_BUCKET_PRE=pre-app.quicken.com
+export AWS_BUCKET_PROD=app.quicken.com
+
+if [ -z "${JENKINS_DEPLOY}" ]; then
+    ./scripts/get-temp-variables ${env}
+    if [ "$?" != "0" ]; then
+        usage
+        exit 0;
+    fi
+    source './temp-credentials'
+    source './temp-variables'
+else
+    ./scripts/get-jenkins-temp-variables ${env} ${credEnv}
+    if [ "$?" != "0" ]; then
+        usage
+        exit 0;
+    fi
+    source "/tmp/temp-credentials-${credEnv}"
+    source "/tmp/temp-variables-${credEnv}"
+fi
+
+
+# Check backup folder name specified
+if [ -z "$backup" ]; then
+    echo "${RED}ERROR: Must specify a backup folder name${NO_COLOR}";
+    usage
+    echo
+    echo "${YELLOW}List of available backup folders in $AWS_BUCKET ($env):"
+    echo
+    aws s3 ls s3://${AWS_BUCKET}/backups/ | sed 's/                           PRE //'
+    echo "${NO_COLOR}"
+    exit 0;
+fi
+
+# Check backup folder exists in corresponding bucket
+aws s3 ls s3://${AWS_BUCKET}/backups/$backup > /dev/null
+
+if  [ "$?" == "0" ]; then
+    echo Confirmed backup exists
+else
+    echo "${RED}ERROR: BACKUP DOES NOT EXIST"
+    usage
+    exit 0
+fi
+
+echo Copying backup from S3 ${env} environment
+
+rm -fr ./build/*
+aws s3 cp s3://${AWS_BUCKET}/backups/${backup} ./build/ --recursive
+
+./scripts/s3deploy ${env}

@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second flow to execute
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.spendingPlan.incomeLabel}
+# Stores all values into temp variables
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.availableIncomeAmount}
+- evalScript: ${output.temp.tempVar1 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.incomeAmount}
+- evalScript: ${output.temp.tempVar2 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.billsAmount}
+- evalScript: ${output.temp.tempVar3 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.subscriptionsAmount}
+- evalScript: ${output.temp.tempVar4 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.transfersAmount}
+- evalScript: ${output.temp.tempVar5 = maestro.copiedText}
+- copyTextFrom: 
+    id: ${output.spendingPlan.incomeAfterBills.savingsGoalsAmount}
+- evalScript: ${output.temp.tempVar6 = maestro.copiedText}
+# converts saved amounts to doubles
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar1
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar2
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar3
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar4
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar5
+- runScript:
+    file: ../../pages/utilities/convertAmountToDouble.js
+    env:
+        parameter: tempVar6
+# checks math
+- assertTrue: ${output.temp.tempVar1 == (output.temp.tempVar2 + output.temp.tempVar3 + output.temp.tempVar4 + output.temp.tempVar5 + output.temp.tempVar6).toFixed(2)}
+- tapOn:
+    id: ${output.spendingPlan.incomeAfterBills.back}
+# Does not return to dashboard

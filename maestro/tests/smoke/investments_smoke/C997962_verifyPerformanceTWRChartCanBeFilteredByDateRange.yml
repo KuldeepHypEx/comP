@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+
+# get to performance --> open the timeframe --> change to last week
+- runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
+
+- tapOn: ${output.investmentPerformance.defaultMenu.lastMonth}
+- tapOn: "Last week"
+
+# ensure you are able to see the change in timeframe
+- assertVisible: "Last week"
+
+# go back to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

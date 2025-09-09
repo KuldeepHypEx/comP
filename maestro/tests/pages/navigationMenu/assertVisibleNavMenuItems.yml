@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+---
+- assertVisible: "Dashboard Menu"
+- assertVisible: "Accounts Menu"
+- assertVisible: "Transactions Menu"
+- assertVisible: "Watchlist Menu"
+- assertVisible: "Spending Plan Menu"
+- assertVisible: "Bills & Income Menu"
+- assertVisible: "Reports"
+- assertVisible: "Investments Menu"
+- assertVisible: "Goals Menu"
+- assertVisible: "Settings Menu"
+- assertVisible: "Help Menu"

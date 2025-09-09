@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.reports}
+- scroll
+- tapOn: ${output.navigationMenu.reportsList["taxes"]}

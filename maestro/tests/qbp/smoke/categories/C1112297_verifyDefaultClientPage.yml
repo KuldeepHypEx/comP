@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript:  ${output.requestAccessToken.getAccessToken()}
+  - evalScript:  ${output.requestDataset.getAllDataset()}
+
+  - evalScript:  ${output.address.setAddress("67911 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript:  ${output.randomName = output.utilities.createRandomName()}
+  - evalScript:  ${output.requestBusiness.createBusiness(output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+
+onFlowComplete:
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_categories
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+
+- assertVisible: ${output.clients.title}
+- assertVisible: ${output.clients.clientList}
+- assertVisible:
+   id: ${output.clients.addButton}
+- assertVisible:
+   id: ${output.clients.search}
+- assertVisible: ${output.clients.sortOption}
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

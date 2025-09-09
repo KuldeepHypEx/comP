@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# First in flow
+- tapOn:
+    id: "profileDrawerButton"
+    index: 1
+- tapOn: "Achievements"
+- runFlow: '../../pages/profile/assertPageVisibleAchievements.yml'
+- tapOn:
+    id: "BackArrow"
+

@@ -1,0 +1,29 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# create a goal with the title of Vacation 
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.savingsGoal}
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/createGoal.yml'
+    env:
+      goal_type: 'Vacation'
+
+# checks contribute option for the goal 
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/checkContributeOption.yml'
+    env:
+      goal_name: "${output.randomName}"
+# delets the goal
+- runFlow: 
+    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
+    env:
+      goal_name: "${output.randomName}"
+# nagivate back to homepage
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

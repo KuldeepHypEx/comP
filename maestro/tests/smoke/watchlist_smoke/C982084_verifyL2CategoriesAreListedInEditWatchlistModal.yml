@@ -1,0 +1,33 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Fifth in watchlist flow
+- runScript: '../../pages/utilities/script.js'
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.watchlist}
+- runFlow:
+    file: '../../pages/watchlistOperations/createCategoryWatchlist.yml'
+    env:
+        NUM_CATEGORIES: 2
+- tapOn: "swlCard: ${output.randomName}"
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.edit}
+- tapOn: 
+    id: ${output.watchlist.watchlistDetailsPage.editBottomSheet.edit}
+- assertVisible: "^.*Car Insurance.*$"
+- assertVisible: "^.*Car Wash.*$"
+- tapOn: 
+    id: ${output.watchlistOperations.edit.cancel}
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.edit}
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.editBottomSheet.delete}
+- tapOn: ${output.watchlist.watchlistDetailsPage.editBottomSheet.confirmDelete}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

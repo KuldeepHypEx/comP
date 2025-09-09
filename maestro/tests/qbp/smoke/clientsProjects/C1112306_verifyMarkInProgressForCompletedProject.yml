@@ -1,0 +1,45 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating client and project
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  - evalScript: ${output.address.setAddress("67919 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.randomName = output.utilities.createRandomName()}
+  - evalScript: ${output.requestBusiness.createBusiness(output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,output.randomName)}
+  - evalScript: ${output.requestProject.createProject(output.requestClient.client.id,"TEST")}
+  - evalScript: ${output.requestProject.updateProject(output.requestProject.project.id,output.requestClient.client.id,"TEST","COMPLETED")}
+
+onFlowComplete:
+    - evalScript:  ${output.requestClient.deleteClient()}
+    - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+    - blocked_qbp_smoke # https://quickenteam.atlassian.net/browse/SIMPL-27681
+    - qbp_client_projects
+---
+
+# Navigating to projects page
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${output.randomName + ".*"}
+
+- assertVisible: "Completed (1)"
+- assertVisible: "Active (0)"
+- tapOn: "Completed (1)"
+- scroll
+- tapOn: "TEST.*"
+- tapOn:
+    text: ${output.projectDetails.options}
+- tapOn: ${output.projectOptions.markAsInProgress}
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/clientDetails/navigateBackToClient.yml'
+
+- assertVisible: "Completed (0)"
+- assertVisible: "Active (1)"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+

@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke_do_not_run
+
+---
+# this is a regression test. Assigned to me accidenty. Not included in smoke
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.settingsMenu}
+- tapOn: ${output.settings.recurringSeries}
+- tapOn: "addButton"
+- tapOn:
+    id: "^.*-payee-label.*"
+- assertVisible: "Edit Series"
+- assertVisible: "Bill Connect"
+- assertVisible: "Connect"
+- tapOn: "Edit Series"
+- tapOn: "Delete Series"
+- tapOn: "Delete"
+- tapOn: "Settings, back"
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
+
+# Cannot automate this ticket as its caused by a open bug
+# https://quickenteam.atlassian.net/browse/SIMPL-27342

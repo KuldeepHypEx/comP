@@ -1,0 +1,41 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+
+# Adding new Category passing USAGE_TYPE and INDEX to AddNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+- assertVisible:
+    text: ${output.category.business}
+    selected: true
+
+- tapOn:
+    id: ${output.category.close}
+
+# Adding new Category passing USAGE_TYPE and INDEX to AddNewCategory.yml
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.personalCategory}
+      INDEX: 2
+
+- assertVisible:
+    text: ${output.category.personal}
+    selected: true
+
+- tapOn:
+    id: ${output.category.close}
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

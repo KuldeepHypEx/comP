@@ -1,0 +1,54 @@
+appId: ${APP_ID}
+---
+# run utilities/elements.js before running this flow
+# Parameters: payee_name (pick a payee that is visible without scrolling)
+# Parameters: account_name
+- tapOn:
+    id: ${output.transactions.addButton}
+- tapOn:
+    id: ${output.addTransaction.payee}
+
+#payee (pick one thats already visible without scrolling)
+- runFlow:
+    when:
+      true: ${payee_name != null}
+    commands:
+      - tapOn: ${payee_name}
+
+# search for payee
+- runFlow:
+    when:
+      true: ${payee_name_search != null}
+    commands:
+      - tapOn: 
+          id: ${output.addTransaction.payees.payeeSearch}
+      - inputText: ${payee_name_search}
+      - pressKey: Enter
+
+- tapOn:
+    id:  ${output.addTransaction.savePayee}
+- tapOn:
+    id: ${output.addTransaction.amount}
+#when there is amount field
+- runFlow:
+    when:
+      true: ${amount != null}
+    commands:
+      - inputText: ${amount}
+
+#when no amount field
+- runFlow:
+    when:
+      true: ${amount == null}
+    commands:
+      - inputText: ${Math.floor(output.randomNumber)}
+- pressKey: Enter
+
+- tapOn:
+    id: ${output.addTransaction.account}
+- tapOn: ${account_name}
+
+- runFlow: './splitTransaction.yml'
+#create
+- tapOn:
+    id: ${output.addTransaction.create}

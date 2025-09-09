@@ -1,0 +1,46 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+- runFlow: '../../../pages/categories/navigateToCategories.yml'
+- runFlow:
+    file: '../../../pages/categories/addNewCategory.yml'
+    env:
+      USAGE_TYPE: ${output.categories.businessCategory}
+      INDEX: 1
+
+- tapOn:
+    text: ${output.category.taxInfo}
+- tapOn:
+    text: "Select tax groups"
+
+# VALIDATING TAX GROUP AND CHECKING IF THEY ARE UNCHECKED
+- assertVisible:
+    text: ${output.taxInfo.toggleBusiness}
+    checked: false
+- assertVisible:
+    text: ${output.taxInfo.toggleBusinessSCorp}
+    checked: false
+- assertVisible:
+    text: ${output.taxInfo.toggleFarming}
+    checked: false
+- assertVisible:
+    text: ${output.taxInfo.toggleRenting}
+    checked: false
+- assertVisible:
+    text: ${output.taxInfo.togglePartnership}
+    checked: false
+- tapOn:
+    id: ${output.taxInfo.close}
+- tapOn:
+    id: ${output.taxInfo.close}
+- tapOn:
+    id: ${output.category.close}
+
+- runFlow:
+    file: '../../../pages/settings/navigateBackToSettings.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+---
+- tapOn: "Select Payee.*"
+- tapOn: "Ace Hardware"
+- tapOn: "^Amount.*"
+- inputText: 5
+- tapOn: "Done"
+- tapOn: "Account.*"
+- tapOn: "JF Investments"
+- tapOn: "Category"
+- tapOn: "^Car Insurance.*$"
+- scroll
+- tapOn: "Submit"

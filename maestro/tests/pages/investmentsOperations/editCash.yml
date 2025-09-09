@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+---
+# Parameters: new_cash_amount
+- tapOn: ${output.investments.holdingsTab.options}
+- tapOn: ${output.investments.holdingsTab.optionsBottomSheet.edit}
+- tapOn: 
+    id: ${output.investmentsOperations.addCash.cashAmount}
+- eraseText
+- inputText: ${new_cash_amount}
+- tapOn: "Update"

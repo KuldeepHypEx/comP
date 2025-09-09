@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: "Tags-title"
+    
+- assertVisible:
+    id: "addButton"
+
+- assertVisible:
+    id: "ssearch-bar-field-box"
+
+- assertVisible: "Created by you"

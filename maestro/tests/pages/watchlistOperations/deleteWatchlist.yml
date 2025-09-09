@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+# Start on details page of watchlist you want to delete
+- tapOn:
+    id: ${output.watchlist.watchlistDetailsPage.edit}
+- tapOn: 
+    id: ${output.watchlist.watchlistDetailsPage.editBottomSheet.delete}
+- tapOn:  ${output.watchlist.watchlistDetailsPage.editBottomSheet.confirmDelete}

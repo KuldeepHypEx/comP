@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+---
+#clean up
+#going to accounts
+- runFlow: ../../pages/navigationMenu/navigateToSettings.yml
+-  tapOn: ${output.settings.accounts}
+
+#finding and deleting
+- scrollUntilVisible:
+    element:
+      text: ${output.randomName}
+
+-  tapOn: 
+    id: "${output.randomName}-undefined"
+
+-  tapOn: 
+    id: ${output.accountMenuOptions.deleteAccount}
+-  tapOn: ${output.accountMenuOptions.confirmDelete}
+
+- assertVisible: "Title: Delete account Success"
+
+-  tapOn:
+    id: ${output.accountMenuOptions.deleteAccountSuccessOk}

@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+---
+- runFlow: 'tests/pages/loadPages.yml'
+- runFlow: 'tests/pages/signIn/authenticate.yml'
+- runFlow: 'tests/settings_bat/C895970_verifyGeneralPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957849_verifyBankAccountPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957850_verifyRecurringSeriesPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957851_verifyRulesPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957852_verifyCategoriesPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957853_verifyTagsPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C957855_verifyCustomizeDashboardPageByNavMenu.yml'
+- runFlow: 'tests/settings_bat/C969741_verifyNavigationMenuItems.yml'

@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+- assertVisible: "All accounts"
+- assertVisible: "Last 30 days"
+- assertVisible: "Balance today"
+- assertVisible: "Accounts"
+- assertVisible: "Account name"
+- assertVisible: "sort"

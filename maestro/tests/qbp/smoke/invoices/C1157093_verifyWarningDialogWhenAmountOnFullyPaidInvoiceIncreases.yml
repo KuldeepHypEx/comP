@@ -1,0 +1,133 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1157093-"+ output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1157093-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1157093-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1157093-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1157093-" + output.randomName,100,
+      false,output.requestBillableItem.category)}
+  # INITIALIZING ITEMS FOR INVOICE
+  #initializeItem(invoiceType,itemId,categoryId,units,rate,businessId,customerId,projectId,tags,isBillable,isTaxable,clearItems)
+  - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,
+      output.requestBillableItem.globalItem.coa["id"],3,
+      output.requestBillableItem.globalItem.rate,
+      output.requestBusiness.business.id,output.requestClient.client.id,
+      "",[],false,false)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM1-C1157093-" + output.randomName,10,
+      false,output.requestBillableItem.category)}
+  # CREATING AN INVOICE
+  # createInvoice(transType,accountId,state,subtype)
+  - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","INVOICE","C1157093")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_invoices
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+# MARK INVOICE AS SEND
+- evalScript: ${output.requestInvoice.markAsSend(output.requestInvoice.invoice.id, "INVOICE",
+    output.requestAccount.account.id,"PENDING","INVOICE","C1157093")}
+- runFlow: '../../../pages/invoices/navigateToInvoices.yml'
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1157093-" + output.randomName}
+- tapOn: ${"CLIENT-C1157093-" + output.randomName}
+
+# APPLYING PARTIAL PAYMENT TO THE INVOICE
+- tapOn:
+    id: ${output.invoiceOptions.createTransaction}
+#- tapOn:
+#    id: ${output.payment.paymentAmount}
+- inputText: "300"
+- pressKey: Enter
+- tapOn:
+    text: ${output.payment.apply}
+
+
+  
+# EDITING INVOICE BY ADDING ONE ITEM
+- tapOn: ${output.invoices.paid}
+
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1157093-" + output.randomName}
+- tapOn: ${"CLIENT-C1157093-" + output.randomName}
+- tapOn:
+    id: ${output.invoiceOptions.viewInvoice}
+- tapOn: "Edit invoice"
+- tapOn: "Continue"
+- tapOn: ${output.invoice.editAddItems}
+
+- tapOn: "Add Item"
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.invoiceItems.name + "1"}
+      ID: "TRUE"
+
+- tapOn:
+    id: ${output.invoiceItems.name + "1"}
+
+- evalScript: ${ID=null}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: ${"ITEM1-C1157093-" + output.randomName}
+
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - runFlow:
+         file: '../../../pages/navigationMenu/scrollDown.yml'
+         env:
+           ELEMENT: ${"Edit ITEM1-C1157093-" + output.randomName +".*"}
+      - tapOn:
+          text: ${"Edit ITEM1-C1157093-" + output.randomName +".*"} # + " ITEM-" + output.randomName + " $100.00 ITEM-" + output.randomName}
+
+- tapOn: ${output.invoiceItems.next}
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.invoice.update}
+- tapOn: ${output.invoice.update}
+
+# VERIFY WARNING MESSAGE
+- assertVisible: "Title: Status will change to \"Partially Paid\""
+- assertVisible: "Message: The invoice balance has increased by $10.00 and has a later due date which differs from the invoice your client originally received."
+- assertVisible: "Save Without Sending"
+- assertVisible: "Cancel"
+- assertVisible: "Send To..."
+- tapOn:
+    text: "Save Without Sending"
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

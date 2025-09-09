@@ -1,0 +1,35 @@
+appId: ${APP_ID}
+---
+# Parameter: withdraw_type. Can be "anotherPurpose" or "spend"
+- runFlow:
+    when:
+      true: ${withdraw_type == 'spend'}
+    commands:
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.saved}
+      - assertTrue: ${output.temp.tempVar1 == maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.available}
+      - assertTrue: ${output.temp.tempVar2 != maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.spent}
+      - assertTrue: ${output.temp.tempVar3 != maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.leftToSave}
+      - assertTrue: ${output.temp.tempVar4 == maestro.copiedText}
+- runFlow:
+    when:
+      true: ${withdraw_type == 'anotherPurpose'}
+    commands:
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.saved}
+      - assertTrue: ${output.temp.tempVar1 != maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.available}
+      - assertTrue: ${output.temp.tempVar2 != maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.spent}
+      - assertTrue: ${output.temp.tempVar3 == maestro.copiedText}
+      - copyTextFrom: 
+          id: ${output.savingsGoal.goalDetailsPage.leftToSave}
+      - assertTrue: ${output.temp.tempVar4 != maestro.copiedText}

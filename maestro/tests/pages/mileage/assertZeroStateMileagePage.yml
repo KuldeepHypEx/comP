@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+- assertVisible: ${output.mileage.title}
+- assertVisible: "Unlock benefits already included with your membership"
+- assertVisible: "Manage clients & projects"
+- assertVisible: "Track, bill and review work you've completed across all clients"
+- assertVisible: "Send invoices and get paid"
+- assertVisible: "Bill your work, track payments, and accept online payments"
+- assertVisible: "Run reports"
+- assertVisible: "Analyze your income, expenses, and tax liabilities"
+- assertVisible: ${output.mileage.addBusiness}

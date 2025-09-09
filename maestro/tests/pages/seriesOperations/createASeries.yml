@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+---
+# For the future, you can add category/tag selection. I just didn't need it yet
+# Parameters: series_name
+# Parameters: amount
+# Parameters: account_name
+- tapOn:
+    id: ${output.seriesOperations.name}
+- inputText: ${series_name}
+- pressKey: "Enter"
+- tapOn:
+    id: ${output.seriesOperations.amount}
+- inputText: ${amount}
+- pressKey: "Enter"
+- tapOn:
+    id: ${output.seriesOperations.account}
+- tapOn: ${account_name}
+- tapOn: ${output.seriesOperations.createSeries.create}

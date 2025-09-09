@@ -1,0 +1,10 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+- runFlow: '../../../pages/mileage/navigateToMileage.yml'
+- runFlow: '../../../pages/mileage/assertZeroStateMileagePage.yml'
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

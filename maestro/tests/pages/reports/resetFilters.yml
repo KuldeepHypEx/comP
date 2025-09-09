@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+       visible: "Reset report"
+       platform: iOS
+    commands:
+      - tapOn:
+          text: "Reset report"
+      - tapOn:
+          text: "Reset report"
+
+- runFlow:
+    when:
+      visible: "Reset report"
+      platform: Android
+    commands:
+      - tapOn:
+          text: "Reset report"
+      - tapOn:
+          text: "Reset report"
+          index: 1

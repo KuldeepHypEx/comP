@@ -1,0 +1,31 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    text: "Planned spending"
+    index: 0
+- assertVisible: "splitscreen"
+- assertVisible: "format_list_bulleted"
+- assertVisible: "Month Year"
+- assertVisible: "Expense Categories"
+# ID dnt match on IOS and Android
+# - assertVisible: ${output.plannedSpending.arrowRight}
+# - assertVisible: ${output.plannedSpending.arrowLeft}
+
+# When not in Zero state and already existing Planned Spending items are available
+- runFlow:
+    when:
+      visible: ${output.plannedSpending.options}
+    commands:
+        - assertVisible: ${output.plannedSpending.options}
+        - assertVisible:
+            id: ${output.plannedSpending.AddButton}
+        - assertVisible:
+            text: ${output.plannedSpending.PlannedSpendingfooter}
+            index: 1
+# # When planned spending page is in zero state
+
+- runFlow:
+    when:
+      visible: ${output.plannedSpending.zeroStateAdExpense}
+    commands:
+        - assertVisible: ${output.plannedSpending.zeroStateText}

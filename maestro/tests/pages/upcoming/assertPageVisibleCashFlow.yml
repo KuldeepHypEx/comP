@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+---
+- assertVisible:
+    id: "date-range-pressable"
+- assertVisible:
+    id: "cash-flow-account-select"
+- assertVisible: "Account balance"
+- assertVisible: "Today's balance"
+- assertVisible: "After past due"
+- assertVisible: "Reminders"
+- assertVisible: "Amount & projected balance"
+
+

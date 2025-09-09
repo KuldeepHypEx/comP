@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+---
+# Start on series detail page
+- tapOn:
+    id: ${output.seriesDetails.back}
+- runFlow:
+    when:
+      visible: ${output.upcoming.allRecurringPage.clearSearch}
+    commands: 
+      - tapOn: ${output.upcoming.allRecurringPage.clearSearch}
+- tapOn: ${output.upcoming.overviewTab}

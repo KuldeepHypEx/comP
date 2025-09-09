@@ -1,0 +1,48 @@
+appId: ${APP_ID}
+onFlowStart:
+    - runFlow: "../../../pages/utilities/relogin.yml"
+    # Creating setup for a test
+    - evalScript: ${output.requestAccessToken.getAccessToken()}
+    - evalScript: ${output.requestDataset.getAllDataset()}
+    # CREATING BUSINESS
+    - evalScript: ${output.address.setAddress("67928 Fulton street","apt 3","Oakland","CA","94103")}
+    - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1134273-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+    # CREATING ACCOUNT
+    - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1134273-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+    # CREATING CLIENT
+    - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1134273-" + output.randomName)}
+    # CREATING TRANSACTION
+    - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"TANS-C1134273",-1000,"CLEARED")}
+
+onFlowComplete:
+    - evalScript:  ${output.requestTransaction.deleteTransactions()}
+    - evalScript:  ${output.requestClient.deleteClient()}
+    - evalScript: ${output.requestBusiness.deleteBusinesses()}
+    - evalScript:  ${output.requestAccount.deleteAccounts()}
+
+tags:
+    - qbp_smoke
+    - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1134273-" + output.randomName + ".*"}
+
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+      id: ${output.itemOption.addExpense}
+- tapOn: TANS-C1134273.*
+- tapOn: ${output.linkedExpense.link}
+
+- scroll
+- assertVisible: "1 transaction • $1,000.00"  # EXPENSES GROUP BOX
+- assertVisible: "Billable"
+
+- runFlow:
+      file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

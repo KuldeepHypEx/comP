@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second test in flow
+# Creates a series called ${output.randomName} that isn't deleted
+- runScript: '../../pages/utilities/script.js'
+- tapOn:
+    id: ${output.upcoming.addButton}
+- tapOn: ${output.upcoming.addBillPage.addManually}
+# Creates series
+- runFlow: 
+    file: '../../pages/seriesOperations/createASeries.yml'
+    env:
+      series_name: ${output.randomName}
+      amount: ${Math.floor(output.randomNumber)}
+      account_name: connected_checking
+- tapOn:
+    id: ${output.seriesOperations.seriesCreatedPage.close}
+# Checks series for correct frequency
+- runFlow: 
+    file: '../../pages/upcoming/checkCorrectSeriesFrequency.yml'
+    env:
+      series_name: ${output.randomName}
+      expected_freq: "Every Month"

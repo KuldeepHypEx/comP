@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- runFlow: '../pages/investments/assertPageVisible.yml'
+
+# Verify Balances Page
+- tapOn: ${output.investments.balancesTab.balances}
+- runFlow: '../pages/investments/assertPageVisibleBalances.yml'
+
+# verify Performance page
+- tapOn: ${output.investments.performanceTab.performance}
+- runFlow: '../pages/investments/assertPageVisiblePerformance.yml'
+
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.dashboard}

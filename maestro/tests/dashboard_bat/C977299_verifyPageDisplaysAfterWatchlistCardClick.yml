@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+
+tags:
+    - dashboard_bat
+---
+- runFlow:
+    file: '../pages/navigationMenu/scrollDown.yml'
+    env:
+     ELEMENT: ${output.dashboard.watchlistCard.title}
+- tapOn:
+    text: ${output.dashboard.watchlistCard.title}
+    index: 0
+- assertVisible:
+    id: "edit"
+- assertVisible: "Watchlist Details"
+- assertVisible: "Average"
+- tapOn: "Target"
+- assertVisible: "Projected"
+- assertVisible: "YTD Total"
+- assertVisible: "Transactions"
+- assertVisible: "^.*Total"
+
+- tapOn:
+    id: 'header-back-button'

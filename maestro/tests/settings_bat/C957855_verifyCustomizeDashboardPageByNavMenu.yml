@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_bat
+---
+- runFlow: '../pages/navigationMenu/navigateToSettings.yml'
+- tapOn: ${output.settings.customizeDashboard}
+- runFlow: '../pages/customizeDashboard/assertPageVisible.yml'
+- tapOn: "backButton"
+- runFlow: '../pages/navigationMenu/navigateToDashboard.yml'

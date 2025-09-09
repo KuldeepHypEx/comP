@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+  - simplifi_smoke_1
+
+---
+- runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
+
+# make sure the navigation menu is visible and are the planned default results 
+- runFlow: '../../pages/investmentPerformance/assertPerformanceMenu.yml'
+
+# open the sort to see the filters
+- tapOn: ${output.investmentPerformance.sortOption}
+
+# default options should be seen
+- assertVisible: ${output.investmentPerformance.defaultMenu.sortOrder}
+- assertVisible: ${output.investmentPerformance.defaultMenu.gradient}
+- tapOn: ${output.investmentPerformance.applyButton}
+
+# reset to dashbaord
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

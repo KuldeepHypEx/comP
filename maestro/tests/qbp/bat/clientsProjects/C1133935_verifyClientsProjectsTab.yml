@@ -1,0 +1,12 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+
+tags:
+  - qbp_bat
+---
+# Occurs first in the clients and project series
+- tapOn: ${output.navigationMenu.menuIcon}
+- assertVisible: ${output.navigationMenu.clientsAndProjects}
+- assertVisible: ${output.navigationMenu.invoices}
+- tapOn: ${output.navigationMenu.dashboard}

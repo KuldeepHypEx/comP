@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+---
+# parameters: goal_name
+- scrollUntilVisible:
+    element:
+      text: "${goal_name}" 
+    direction: DOWN
+- tapOn:
+    text: "${goal_name}"
+- tapOn:
+    id: ${output.savingsGoal.goalDetailsPage.options}
+- tapOn: 
+    id: ${output.savingsGoal.optionsBottomSheet.contribute}
+- runFlow: '../savingsGoal/assertContributePage.yml'
+- runFlow: '../../pages/navigationMenu/navigateBack.yml'
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'

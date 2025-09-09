@@ -1,0 +1,77 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+- runFlow:
+    file: '../../pages/upcoming/navigateToUpcoming.yml'
+
+- assertVisible:
+    id: ${output.upcoming.title}
+- tapOn:
+    id: ${output.upcoming.addButton}
+- tapOn: ${output.upcoming.addBillPage.addManually}
+- assertVisible: ${output.seriesOperations.createSeries.title}
+
+- runFlow:
+    file: '../../pages/seriesOperations/createASeries.yml'
+    env:
+      series_name: ${output.randomName}
+      amount: ${output.randomNumber}
+      account_name: 'JFNewCreds'
+
+- assertVisible: ${series_name}
+- tapOn: ${output.upcoming.addBillPage.close}
+- tapOn: ${output.upcoming.allRecurringTab}
+- tapOn:
+    id: ${output.upcoming.allRecurringPage.search}
+- inputText: ${series_name}
+- assertVisible:
+    id: "payee-${series_name}"
+- tapOn: ${output.upcoming.allRecurringPage.clearSearch}
+
+#view series option by clicking on reminder.
+- tapOn: ${output.upcoming.overviewTab}
+- tapOn: 
+    id: "upcoming-txn-row-menu-.*"
+    index: 0
+- tapOn:
+    id: ${output.seriesDetails.optionsBottomSheet.view}
+- tapOn:
+    id: ${output.seriesDetails.options} 
+
+#edit
+- assertVisible:
+   id: ${output.seriesDetails.optionsBottomSheet.edit}
+- tapOn:
+   id: ${output.seriesDetails.optionsBottomSheet.edit}
+- assertVisible: ${output.seriesDetails.editSeries}
+- tapOn:
+    id: ${output.seriesDetails.closeBtn}
+
+#end
+- tapOn:
+    id: ${output.seriesDetails.options} 
+- assertVisible:
+   id: ${output.seriesDetails.optionsBottomSheet.end}
+- tapOn:
+    id:  ${output.seriesDetails.optionsBottomSheet.end}
+- assertVisible: "Title: Are you sure?"
+- tapOn: ${output.seriesDetails.cancel}
+
+#delete
+- tapOn:
+    id: ${output.seriesDetails.options} 
+- assertVisible:
+   id: ${output.seriesDetails.optionsBottomSheet.delete}
+- tapOn:
+    id: ${output.seriesDetails.optionsBottomSheet.delete}
+- tapOn: ${output.seriesDetails.delete}
+
+
+#return to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

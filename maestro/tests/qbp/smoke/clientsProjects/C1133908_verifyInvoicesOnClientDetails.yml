@@ -1,0 +1,171 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67925 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1133908-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1133908-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATING CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","novak",output.requestBusiness.business.id,"CLIENT-C1133908-" + output.randomName)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1133908-" + output.randomName,100,false,output.requestBillableItem.category)}
+
+onFlowComplete:
+  - evalScript:  ${output.requestInvoice.findInvoicesByBusinessId(output.requestBusiness.business.id)}
+  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+  - evalScript:  ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestBusiness.deleteBusinesses()}
+  - evalScript:  ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByBusinessID(output.requestBusiness.business.id))}
+
+
+tags:
+  - qbp_smoke
+  - qbp_client_projects
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1133908-" + output.randomName + ".*"}
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addItem}
+- tapOn:
+    id: ${output.billableItem.name}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - runFlow:
+          file: '../../../pages/navigationMenu/scrollDown.yml'
+          env:
+            ELEMENT: ${"EDIT ITEM-C1133908-" + output.randomName + ".*"}
+      - tapOn: ${"EDIT ITEM-C1133908-" + output.randomName + ".*"}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - runFlow:
+          file: '../../../pages/navigationMenu/scrollDown.yml'
+          env:
+            ELEMENT: ${"ITEM-C1133908-" + output.randomName + ".*"}
+      - tapOn: ${"ITEM-C1133908-" + output.randomName + ".*"}
+
+- tapOn:
+    text: ${output.billableItem.addItem}
+    index: 1
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.clientDetails.addInvoice}
+- tapOn:
+    text: ${output.clientDetails.addInvoice}
+
+- tapOn:
+    text: "Ready to Bill Items"
+
+- scroll
+- scroll
+
+- tapOn: ${output.invoice.saveDraft}
+
+- scroll 
+
+- assertVisible: ".*Draft"
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollUp.yml'
+    env:
+      ELEMENT: ${output.clientDetails.addItem}
+
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addItem}
+- tapOn:
+    id: ${output.billableItem.name}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: ${"EDIT ITEM-C1133908-" + output.randomName + ".*"}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn: ${"ITEM-C1133908-" + output.randomName + ".*"}
+
+- tapOn:
+   text: ${output.billableItem.addItem}
+   index: 1
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT:  ${output.clientDetails.addInvoice}
+
+- tapOn:
+    text: ${output.clientDetails.addInvoice}
+
+- tapOn:
+    text: "Ready to Bill Items"
+
+- scroll
+- scroll
+- tapOn: ${output.invoice.sendTo}
+
+- tapOn:
+    id: ${output.sendInvoice.emails}
+- inputText: "test@yahoo.com"
+- pressKey: Enter
+
+- tapOn: ${output.sendInvoice.send}
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn: "Navigate up"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: "Client"
+
+- scroll
+- scroll
+
+- assertVisible: ".*Sent"
+
+- tapOn: ".*Sent"
+- tapOn:
+    id: ${output.invoiceOptions.createTransaction}
+
+- inputText: "100"
+- pressKey: Enter
+
+- tapOn: ${output.payment.apply}
+
+- scroll
+- assertVisible: "Paid.*"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

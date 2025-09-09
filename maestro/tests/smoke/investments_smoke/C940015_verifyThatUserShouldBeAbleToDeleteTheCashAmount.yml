@@ -1,0 +1,20 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# seventh and final in flow
+# Uses cash created in previous test case
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- scrollUntilVisible: 
+    element: ${output.investments.cashRow}
+- tapOn: ${output.investments.cashRow}
+- runFlow: '../../pages/investmentsOperations/deleteHolding.yml'
+- scroll
+- assertNotVisible: ${output.investments.cashRow}
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

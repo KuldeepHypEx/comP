@@ -1,0 +1,210 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67937 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1188475-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1188475 " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1188475-" + output.randomName)}
+  # FIND CATEGORY ID
+  - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+
+  # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE + random, ACCOUNT: ACCOUNT + random, BUSINESS: BUSINESS + random
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1188475-"+ output.randomName,-1001,"PENDING",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+
+onFlowComplete:
+  - evalScript: ${output.requestTransaction.deleteTransactions()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript: ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_sequence
+  - qbp_invoices
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+# NAVIGATING TO CLIENT DETAIL PAGE
+- runFlow: '../../../pages/clientsProjects/clients/navigateToClients.yml'
+- tapOn: ${"CLIENT-C1188475-" + output.randomName + ".*"}
+# ADD EXPENSE TO THE CLIENT
+- tapOn: ${output.clientDetails.addItem}
+- tapOn:
+    id: ${output.itemOption.addExpense}
+- tapOn: ${"PAYEE-C1188475-" + output.randomName}
+- tapOn: ${output.linkedExpense.link}
+
+# CREATE AN INVOICE
+- scroll
+- scroll
+- scroll
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn:
+          text: ${output.clientDetails.addInvoice}
+      - tapOn:
+          text: "Ready to Bill Items"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: ${output.clientDetails.addInvoice}
+      - tapOn:
+          text: "Ready to Bill Items"
+          index: 1
+
+- scroll
+- scroll
+- tapOn: ${output.invoice.saveDraft}
+
+- scroll
+- scroll
+
+- assertVisible:
+    text: "$1,001.00"
+# UPDATE EXPENSE RATE
+- tapOn:
+    text: ${"CLIENT-C1188475-" + output.randomName}
+- tapOn:
+    id: ${output.invoiceOptions.viewInvoice}
+- longPressOn:
+    id: ${output.invoice.invoiceNumber}
+- longPressOn:
+    id: ${output.invoice.invoiceNumber}
+- eraseText
+- inputText: "C1188475"
+- pressKey: Enter
+
+- tapOn: ${output.invoice.editAddItems}
+
+
+- longPressOn:
+    id: ${output.invoiceItems.rate+"0"}
+- longPressOn:
+    id: ${output.invoiceItems.rate+"0"}
+- eraseText
+- inputText: "400.50"
+- pressKey: Enter
+
+- tapOn: ${output.invoiceItems.next}
+- scroll
+- scroll
+- tapOn: ${output.invoice.saveDraft}
+
+# VERIFY INVOICE AMOUNT CHANGE
+- assertVisible: "$400.50"
+
+- runFlow:
+    file: '../../../pages/clientsProjects/clients/navigateBackToClients.yml'
+
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+# NAVIGATE TO PROFIT AND LOSS REPORT
+- runFlow: '../../../pages/reports/profitAndLoss/navigateToProfitAndLossReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- tapOn:
+    id: ${output.profitAndLoss.settings.gear}
+- extendedWaitUntil:
+    visible:
+      id: ${output.profitAndLoss.settings.accrual}
+    timeout: 1000
+- tapOn:
+    id: ${output.profitAndLoss.settings.accrual}
+- tapOn: ${output.utilities.getCurrentShortMonthYear()}
+- tapOn: "Billable Expense Income"
+- assertVisible: "+$400.50"
+# OPEN INVOICE VERIFY AMOUNT
+- tapOn:
+    text: ".*Invoice #C1188475"
+- assertVisible: "400.50"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: "Profit & Loss"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: "Navigate Up"
+
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+- runFlow:
+    file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
+# NAVIGATE TO TAX REPORT
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'
+- runFlow: '../../../pages/reports/taxes/navigateToTaxesReport.yml'
+- runFlow: '../../../pages/reports/resetFilters.yml'
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${"BUSINESS-C1188475-"+ output.randomName}
+- tapOn: ${"BUSINESS-C1188475-"+ output.randomName}
+- tapOn:
+    id: ${output.taxesReportsBusinessDetails.settings}
+
+- extendedWaitUntil:
+    visible:
+      id: ${output.taxesReportSettings.accrual}
+    timeout: 1000
+- tapOn:
+    id: ${output.taxesReportSettings.accrual}
+- tapOn: "Advertising.*"
+
+- runFlow:
+   file: '../../../pages/navigationMenu/scrollDown.yml'
+   env:
+      ELEMENT: ${"Payee Name:\ PAYEE-C1188475-" + output.randomName}
+- tapOn: ${"Payee Name:\ PAYEE-C1188475-" + output.randomName}
+- tapOn: "View Invoice"
+
+- tapOn: "Edit invoice"
+
+- assertVisible: "400.50"
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } # IOS
+    commands:
+      - tapOn: "View Transaction"
+      - tapOn:
+          id: "backButton"
+      - tapOn: "Back"
+      - tapOn: "Taxes"
+
+
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } # ANDROID
+    commands:
+      - tapOn:
+          text: "Navigate Up"
+      - tapOn:
+          id: "back-button"
+      - tapOn:
+          text: 'Navigate up'
+      - tapOn:
+          text: 'Navigate up'
+
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+   text: ${output.navigationMenu.reports}
+- scroll
+- swipe:
+    direction: "DOWN"
+- tapOn: ${output.navigationMenu.dashboard}

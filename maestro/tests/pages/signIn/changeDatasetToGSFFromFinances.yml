@@ -1,0 +1,7 @@
+appId: ${APP_ID}
+---
+- tapOn: "profileDrawerButton"
+- tapOn: "Finances"
+- tapOn:
+    id: "dataset-select-439906596730039808"
+- tapOn: "Done"

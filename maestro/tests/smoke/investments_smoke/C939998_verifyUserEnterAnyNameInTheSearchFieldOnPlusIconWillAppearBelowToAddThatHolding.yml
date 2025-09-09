@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+
+onFlowStart:
+  - runFlow: "../../pages/utilities/relogin.yml"
+
+tags:
+    - simplifi_smoke
+
+---
+# Second in Flow
+- tapOn: ${output.navigationMenu.menuIcon}
+- tapOn: ${output.navigationMenu.investment}
+- tapOn: 
+    id: ${output.investments.addButton}
+- tapOn: 
+    id: ${output.investments.addBottomSheet.addHoldings}
+- tapOn: ${output.investmentsOperations.createHolding.companyName}
+- tapOn: ${output.investmentsOperations.createHolding.companyNameSearchBar}
+- inputText: 'MSFT'
+- pressKey: Enter
+- assertVisible: 
+    id: ${output.investmentsOperations.createHolding.addCustomHolding}
+- assertVisible: '.*Microsoft Corp'
+- tapOn: ${output.investmentsOperations.createHolding.companyNameClose}
+- tapOn: 
+    id: ${output.investmentsOperations.createHolding.closeButton}
+
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'
