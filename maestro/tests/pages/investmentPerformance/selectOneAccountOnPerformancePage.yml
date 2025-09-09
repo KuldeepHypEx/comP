@@ -1,9 +1,31 @@
 appId: ${APP_ID}
 ---
 
-- tapOn: ${output.investments.performanceTab.performance}
 - tapOn: ${output.investmentPerformance.AllAccounts}
-- tapOn: ${output.investmentPerformance.checkboxAccount}
-- tapOn: "check_box_outline_blank JF Investments"
+
+# unselect all accounts (default is all accounts)
+- runFlow:
+   when:
+     true: ${APP_ID == "com.quicken.acme"} # ANDROID
+   commands:
+     - tapOn: ${output.investmentPerformance.AllAccounts}
+
+- runFlow:
+   when:
+     true: ${APP_ID == "com.quicken.Acme"} # IOS
+   commands:
+     - tapOn: ${output.investmentPerformance.checkboxAccount}
+
+# select which account you want to display
+- tapOn:
+    text: ".*Manual 401K"
+    index: 0
+
 - tapOn: ${output.investmentPerformance.applyButton}
 
+# make sure that the accounts selected are listed
+- assertVisible: 
+    text: ".*Manual 401K.*"
+
+# go back to dashboard
+- runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

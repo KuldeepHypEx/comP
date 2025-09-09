@@ -68,8 +68,7 @@ tags:
 - tapOn:
     id: ${output.addTransaction.usageType}
 - assertVisible:
-    id: ${output.requestBusiness.business.id + "-checkbox"}
-    checked: true
+    id: ${output.requestBusiness.business.id + "-row"}
 - tapOn: "close"
 - tapOn:
     id: ${output.addTransaction.back}

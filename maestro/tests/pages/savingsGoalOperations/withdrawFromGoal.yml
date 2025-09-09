@@ -31,9 +31,18 @@ appId: ${APP_ID}
 - tapOn:
     id: ${output.savingsGoalOperations.withdraw.withdrawTo}
     optional: true
-# if you end up being able to click on it then change it to Manual Chceckings as an account to withdraw from
-- tapOn:
-    text: "Manual Checkings"
+# CHOSE AN ACCOUNT TO WITHDRAW FROM DIFFERENT FOR IOS AND ANDROID
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } #Android
+    commands:
+      - tapOn:
+         text: "ACCOUNT-${test_number}-${output.randomName}"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } #IOS
+    commands:
+      - tapOn: "ACCOUNT-${test_number}-${output.randomName} Available to contribute: $999,950.00"
     optional: true
 - tapOn:
     id: ${output.savingsGoalOperations.withdraw.amountToWithdraw}

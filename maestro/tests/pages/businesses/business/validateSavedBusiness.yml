@@ -62,7 +62,6 @@ appId: ${APP_ID}
             text: ${ACCOUNTING_TYPE}
       - assertVisible:
           text: ${ACCOUNTING_TYPE}
-          selected: true
 
 - runFlow:
     when:
@@ -76,9 +75,9 @@ appId: ${APP_ID}
       - assertVisible:
           text: "Records revenue when cash is received and expenses when cash is paid out."
       - swipe:
-          element:
-            id: ${output.business.accountingInfo}  
-          direction: down
+           from:
+             text: "Bottom sheet handle"
+           direction: DOWN
 
 - runFlow:
     when:

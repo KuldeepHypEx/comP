@@ -6,16 +6,16 @@ onFlowStart:
 
   # CREATING BUSINESS
   - evalScript: ${output.address.setAddress("67943 Fulton street","apt 3","Oakland","CA","94103")}
-  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053912-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053912-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # CREATE CATEGORY
-  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY 65 - " + output.randomName,"BUSINESS",0,"")}
+  - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY-C1053912-" + output.randomName,"BUSINESS",0,"")}
   - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
   - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
 
   # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE 1,ACCOUNT: ACCOUNT 1, BUSINESS: BUSINESS 1
-  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 18 - " + output.randomName,-1001,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053912-" + output.randomName,-1001,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id,'',output.utilities.getDateMinusDays(1))}
 
 onFlowComplete:
   - evalScript: ${output.requestCategory.deleteCategory()}
@@ -45,7 +45,7 @@ tags:
 - assertVisible: ${output.utilities.date}
 - assertVisible: "-$1,001.00"  # Net Income
 
-- assertVisible: ${"CATEGORY 65 - " + output.randomName}
+- assertVisible: ${"CATEGORY-C1053912-" + output.randomName}
 - assertVisible:
            text: "$1,001.00"   # Expense
            index: 1
@@ -58,13 +58,13 @@ tags:
      text: "$1,001.00"
      index: 1
 
-- assertVisible: ${"CATEGORY 65 - " + output.randomName}
+- assertVisible: ${"CATEGORY-C1053912-" + output.randomName}
 - assertVisible:
     text: "$1,001.00"
     index: 1
-- assertVisible: ${".*PAYEE 18 - " + output.randomName}
+- assertVisible: ${".*PAYEE-C1053912-" + output.randomName}
 - assertVisible:
-    text: ${"CATEGORY 65 - " + output.randomName}
+    text: ${"CATEGORY-C1053912-" + output.randomName}
     index: 2
 
 - runFlow:

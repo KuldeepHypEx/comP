@@ -7,7 +7,7 @@ appId: ${APP_ID}
 - tapOn: ${goal_type}
 - tapOn: ${output.savingsGoalOperations.create.goalName}
 - eraseText
-- inputText: ${output.randomName}
+- inputText: "Goal-Test-${test_case_number}-${random}"
 - pressKey: "enter"
 - tapOn: ${output.savingsGoalOperations.create.goalAmount}
 - inputText: ${Math.floor(output.randomNumber)}
@@ -16,8 +16,20 @@ appId: ${APP_ID}
 - tapOn: ${output.savingsGoalOperations.create.addSavedAmount}
 - tapOn:
     id: "contribution-account-0"
-- tapOn:
-    text: "Manual Checkings.*"
+
+# CHOSE AN ACCOUNT TO WITHDRAW FROM DIFFERENT FOR IOS AND ANDROID
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } #Android
+    commands:
+      - tapOn:
+         text: "ACCOUNT-${test_case_number}-${random}"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } #IOS
+    commands:
+      - tapOn: "ACCOUNT-${test_case_number}-${random} Available to add: $999,900.00"
+
 - pressKey: "enter"
 - tapOn:
     id: "contribution-amount-0"

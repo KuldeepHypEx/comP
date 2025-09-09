@@ -1,8 +1,8 @@
 appId: com.quicken.acme
 env:
   APP_ID: com.quicken.acme
-# onFlowStart:
-#   - runFlow: "../pages/utilities/relogin.yml"
+onFlowStart:
+  - runFlow: "../pages/utilities/relogin.yml"
 
 tags:
   - dashboard_bat

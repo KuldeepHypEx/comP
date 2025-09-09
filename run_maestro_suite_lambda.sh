@@ -1,4 +1,12 @@
 #!/bin/bash
+
+# Detect platform and set sed in-place flag accordingly
+if [[ "$(uname)" == "Darwin" ]]; then
+  SED_FLAGS=(-i '')
+else
+  SED_FLAGS=(-i)
+fi
+
 export MAESTRO_USERNAME=""
 export MAESTRO_PASSWORD=""
 # Checking if testFile exists
@@ -10,7 +18,8 @@ batReloginFile="maestro/tests/pages/utilities/relogin.yml"
 keychain=""
 subString="tests"
 
-read -p "Android or IOS? A/I: " applicationID
+echo "Android or IOS? A/I: "
+read applicationID
 
 if [ "$applicationID" =  "A" ] || [ "$applicationID" = "a" ]; then
   applicationID='com.quicken.acme'
@@ -18,11 +27,13 @@ elif [ "$applicationID" =  "I" ] || [ "$applicationID" = "i" ]; then
   applicationID='com.quicken.Acme'
   keychain='clearKeychain: true'
 else
+  echo "No android/iOS provided($applicationID). Aborting."
   exit 1
 fi
 
 
-read -p "Basic user authentication? Y/N: " userAuthentication
+echo "Basic user authentication? Y/N: "
+read userAuthentication
 jsFile="maestro/tests/pages/signIn/elements.js"
 if [ "$userAuthentication" = "Y" ] || [ "$userAuthentication" = "y" ]; then
      userAuthentication="- runFlow: '../signIn/authenticate.yml'"
@@ -36,21 +47,24 @@ fi
 
 configFile="maestro/configuration/config.js"
 
- sed -E -i '' \
+ sed -E "${SED_FLAGS[@]}" \
    's|userName:[[:space:]]*"[^"]*"|userName: "'"$MAESTRO_USERNAME"'"|g' \
    "$configFile"
 
- sed -E -i '' \
+ sed -E "${SED_FLAGS[@]}" \
    's|password:[[:space:]]*"[^"]*"|password: "'"$MAESTRO_PASSWORD"'"|g' \
    "$configFile"
 
-read -p "Provide test file or directory path: " testFolder
+echo "Provide test file or directory path: "
+read testFolder
 
 if [[ "$testFolder" != *"$subString"* ]]; then
+  echo "testFolder does not contain \"tests\". Aborting."
   exit 1
 fi
 
-read -p "Provide list of (pipe-separated: qbp|nightly|bat) tags: " tags
+echo "Provide list of (pipe-separated: qbp|nightly|bat) tags: "
+read tags
 
 #read -p "Provide LAMBDA USER: " LAMBDA_TEST_USER
 #read -p "Provide USER KEY " LAMBDA_TEST_API_KEY
@@ -77,6 +91,6 @@ if [ "$applicationID" = "com.quicken.acme" ]; then
 else
   config="maestro/hyperExecuteMaestroIOS_config.yaml"
 fi
-sed -i '' 's|^  command:.*|  command: grep -rlw --include="*.yml" -E "'"$tags"'" '"$testFolder"'|' "$config"
+sed "${SED_FLAGS[@]}" 's|^  command:.*|  command: grep -rlw --include="*.yml" -E "'"$tags"'" '"$testFolder"'|' "$config"
 
 ./hyperexecute --user $LAMBDA_TEST_USER --key $LAMBDA_TEST_API_KEY --config $config -v | tee hyperexecute_output.txt # --no-track

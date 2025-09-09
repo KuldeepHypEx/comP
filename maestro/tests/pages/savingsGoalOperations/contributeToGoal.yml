@@ -16,7 +16,17 @@ appId: ${APP_ID}
 - pressKey: Enter
 - tapOn: 
     id: ${output.savingsGoalOperations.contribute.account}
-- tapOn:
-    text: "Manual Checkings.*"
-- tapOn: ${output.savingsGoalOperations.contribute.add}
 
+# CHOSE AN ACCOUNT TO WITHDRAW FROM DIFFERENT FOR IOS AND ANDROID
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.acme" } #Android
+    commands:
+      - tapOn:
+         text: "ACCOUNT-${test_number}-${output.randomName}"
+- runFlow:
+    when:
+      true: ${APP_ID == "com.quicken.Acme" } #IOS
+    commands:
+      - tapOn: "ACCOUNT-${test_number}-${output.randomName} Available to contribute: $999,950.00"
+- tapOn: ${output.savingsGoalOperations.contribute.add}

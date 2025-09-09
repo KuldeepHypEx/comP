@@ -7,13 +7,19 @@ tags:
     - simplifi_smoke
 
 ---
-
 # get to performance --> filter with IRR --> open time frame to chose from 
 - runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
 - tapOn: ${output.investmentPerformance.defaultMenu.twr}
 - tapOn: ${output.investmentPerformance.defaultMenu.irr}
+
+# need to get till Last Month is visible
+- swipe:
+   from: 
+     text: "All accounts" 
+   direction: LEFT
+
 - tapOn: ${output.investmentPerformance.defaultMenu.lastMonth}
-- tapOn: "Last week"
+- tapOn: ${output.investmentPerformance.defaultMenu.lastWeek}
 
 # ensure you are able to see the change in timeframe
 - assertVisible: "Last week"

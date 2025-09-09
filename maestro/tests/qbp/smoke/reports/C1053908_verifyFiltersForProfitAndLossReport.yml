@@ -6,11 +6,11 @@ onFlowStart:
 
   # CREATING BUSINESS
    - evalScript: ${output.address.setAddress("67938 Fulton street","apt 3","Oakland","CA","94103")}
-   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS1-C1053908-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT1-C1053908-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # CREATE CATEGORY
-   - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY 1 - " + output.randomName,"BUSINESS",0,"")}
+   - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY1-C1053908-" + output.randomName,"BUSINESS",0,"")}
    - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
    - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
   # FIND TAG ID
@@ -18,17 +18,17 @@ onFlowStart:
    - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION
-   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 1 - " + output.randomName,-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE1-C1053908-" + output.randomName,-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
   ############################################################################################################################
 
   # CREATING BUSINESS
    - evalScript: ${output.address.setAddress("67939 Fulton street","apt 3","Oakland","CA","94103")}
-   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 2 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS2-C1053908-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 2 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT2-C1053908-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # CREATE CATEGORY
-   - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY 2 - " + output.randomName,"BUSINESS","")}
+   - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY2-C1053908-" + output.randomName,"BUSINESS","")}
    - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
    - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
   # FIND TAG ID
@@ -36,17 +36,17 @@ onFlowStart:
    - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION
-   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 2 - " + output.randomName,-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE2-C1053908-" + output.randomName,-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
   ##########################################################################################################################
 
   # CREATING BUSINESS
    - evalScript: ${output.address.setAddress("67940 Fulton street","apt 3","Oakland","CA","94103")}
-   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 3 - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+   - evalScript: ${output.requestBusiness.createBusiness("BUSINESS3-C1053908-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 3 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT3-C1053908-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # CREATE CATEGORY
-   - evalScript: ${output.requestCategory.createCategory("INCOME","CATEGORY 3 - " + output.randomName,"BUSINESS",0,"")}
+   - evalScript: ${output.requestCategory.createCategory("INCOME","CATEGORY3-C1053908-" + output.randomName,"BUSINESS",0,"")}
    - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
    - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
 
@@ -55,7 +55,7 @@ onFlowStart:
    - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION
-   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 3 - " + output.randomName,6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+   - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE3-C1053908-" + output.randomName,6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
 
 onFlowComplete:
@@ -82,12 +82,12 @@ tags:
 
 - tapOn:
      id: ${output.profitAndLossReportFilterCategories.search}
-- inputText: ${"CATEGORY 1 - " + output.randomName}
+- inputText: ${"CATEGORY1-C1053908-" + output.randomName}
 - pressKey: Enter
-- assertVisible: ${"Business:CATEGORY 1 - " + output.randomName + ".*"}
+- assertVisible: ${"Business:CATEGORY1-C1053908-" + output.randomName + ".*"}
 
 - tapOn:
-   text: ${"Business:CATEGORY 1 - " + output.randomName + ".*"}
+   text: ${"Business:CATEGORY1-C1053908-" + output.randomName + ".*"}
 
 
 - tapOn:
@@ -120,7 +120,7 @@ tags:
      text: ${output.profitAndLossFilters.payees}
 
 - tapOn:
-     text: ${"PAYEE 2 - " + output.randomName + ".*"}
+     text: ${"PAYEE2-C1053908-" + output.randomName + ".*"}
 
 - tapOn:
      text: ${output.profitAndLossReportFilterPayees.apply}
@@ -186,10 +186,10 @@ tags:
      text: ${output.profitAndLossFilters.accounts}
 
 - tapOn:
-    text: ${"ACCOUNT 3 - " + output.randomName + ".*"}
+    text: ${"ACCOUNT3-C1053908-" + output.randomName + ".*"}
 
 - tapOn:
-   text: ${"ACCOUNT 2 - " + output.randomName + ".*"}
+   text: ${"ACCOUNT2-C1053908-" + output.randomName + ".*"}
 
 - tapOn:
      text: "Apply"

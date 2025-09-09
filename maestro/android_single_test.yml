@@ -1,0 +1,12 @@
+appId: com.quicken.acme
+env:
+  APP_ID: com.quicken.acme
+---
+
+    
+    
+- runFlow: 'tests/pages/loadPages.yml'
+
+
+
+- runFlow: 'tests/qbp/smoke/reports/C1053910_verifyDrillDownReportForCategoryProfitAndLossReport.yml'

@@ -9,19 +9,19 @@ onFlowStart:
       when:
         true: ${output.requestCategory.category.id!== "undefined"}
       commands:
-        - evalScript: ${output.requestCategory.createCategory("EXPENSE","92920302343","BUSINESS",output.requestCategory.category.id,"")}
+        - evalScript: ${output.requestCategory.createCategory("EXPENSE","CATEGORY-C1053911-" + output.randomName,"BUSINESS",output.requestCategory.category.id,"")}
   # CREATING BUSINESS
   - evalScript: ${output.address.setAddress("67942 Fulton street","apt 3","Oakland","CA","94103")}
-  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS A - " + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1053911-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 3 - " + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1053911-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # FIND CATEGORY ID
-  - evalScript: ${output.requestCategory.findCategoryByName("92920302343")}
+  - evalScript: ${output.requestCategory.findCategoryByName("CATEGORY-C1053911-" + output.randomName)}
   - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
   - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
 
   # CREATING TRANSACTION WITH CATEGORY: BUSINESS INCOME, PAYEE: PAYEE 3, TAG: TAX RELATED, ACCOUNT: ACCOUNT 3, BUSINESS: BUSINESS 3
-  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 3 - " + output.randomName,6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1053911-" + output.randomName,6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
 onFlowComplete:
   - evalScript: ${output.requestCategory.deleteCategory(output.requestCategory.category.id)}
@@ -50,8 +50,8 @@ tags:
 - assertVisible: # Advertising Amount
     text: "+$6,000.00"
     index: 1
-- assertVisible: "92920302343" # Category
-- assertVisible:       # 92920302343 amount
+- assertVisible: ${"CATEGORY-C1053911-" + output.randomName} # Category
+- assertVisible:       # CATEGORY-C1053911- amount
     text: "+$6,000.00"
     index: 2
 - assertVisible:   # Total expense
@@ -68,40 +68,40 @@ tags:
     text: "+$6,000.00"
     index: 0
 - assertVisible:  #Validating Category
-    text: "92920302343"
+    text: ${"CATEGORY-C1053911-" + output.randomName}
     index: 0
 
-- assertVisible: ${".*PAYEE 3 - " + output.randomName}
+- assertVisible: ${".*PAYEE-C1053911-" + output.randomName}
 - assertVisible:  # transaction amount
     text: "+$6,000.00"
     index: 1
 - assertVisible:   # transaction category
-    text: "92920302343"
+    text: ${"CATEGORY-C1053911-" + output.randomName}
     index: 1
 - runFlow:
     file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'
 
-# NAVIGATING TO MONTHLY CATEGORY 92920302343 DETAIL PAGE
-- tapOn:       # 92920302343 amount
+# NAVIGATING TO MONTHLY CATEGORY CATEGORY-C1053911- DETAIL PAGE
+- tapOn:       # CATEGORY-C1053911- amount
     text: "+$6,000.00"
     index: 2
 
 - assertVisible:  # Validating Title
-    text: "92920302343"
+    text: ${"CATEGORY-C1053911-" + output.randomName}
     index: 0
 
 - assertVisible:  # Category Total
     text: "+$6,000.00"
     index: 0
 - assertVisible: # Validating Category
-    text: "92920302343"
+    text: ${"CATEGORY-C1053911-" + output.randomName}
     index: 1
-- assertVisible: ${".*PAYEE 3 - " + output.randomName}
+- assertVisible: ${".*PAYEE-C1053911-" + output.randomName}
 - assertVisible:  # transaction amount
     text: "+$6,000.00"
     index: 1
 - assertVisible:   # transaction category
-    text: "92920302343"
+    text: ${"CATEGORY-C1053911-" + output.randomName}
     index: 1
 - runFlow:
     file: '../../../pages/reports/profitAndLoss/navigateBackToProfitAndLossReport.yml'

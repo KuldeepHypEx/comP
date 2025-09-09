@@ -1,9 +1,9 @@
 appId: ${APP_ID}
 ---
-# Parameter: withdraw_type. Can be "anotherPurpose" or "spend"
+# Parameter: withdraw_reason. Can be "anotherPurpose" or "spend"
 - runFlow:
     when:
-      true: ${withdraw_type == 'spend'}
+      true: ${withdraw_reason == 'spend'}
     commands:
       - copyTextFrom: 
           id: ${output.savingsGoal.goalDetailsPage.saved}
@@ -19,7 +19,7 @@ appId: ${APP_ID}
       - assertTrue: ${output.temp.tempVar4 == maestro.copiedText}
 - runFlow:
     when:
-      true: ${withdraw_type == 'anotherPurpose'}
+      true: ${withdraw_reason == 'anotherPurpose'}
     commands:
       - copyTextFrom: 
           id: ${output.savingsGoal.goalDetailsPage.saved}

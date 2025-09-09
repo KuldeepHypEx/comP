@@ -1,36 +1,49 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C940019-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+ - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C940019-" + output.randomName,20,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-C940019-" + output.randomName))}
 
 tags:
     - simplifi_smoke
 
 ---
-# create a goal of custom type and top on it 
-- tapOn: ${output.navigationMenu.menuIcon}
-- tapOn: ${output.navigationMenu.savingsGoal}
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/createGoal.yml'
-    env:
-      goal_type: 'Custom'
-- scrollUntilVisible:
-    element:
-      text: "${output.randomName}"
-    direction: DOWN
+
 - tapOn:
-    text: "${output.randomName}"
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.savingsGoal}
 
-# ensure the needed information is there
+# VERIFY GOAL IS VISIBLE IN THE LIST
+- assertVisible: "GOAL-C940019-${output.randomName}"
+
+# TAP ON THE GOAL TO VIEW DETAILS
+- tapOn:
+    text: "GOAL-C940019-${output.randomName}"
+
+# MAKE SURE ALL THE DETIALS ARE VISIBLE AND ACCURATE
 - assertVisible: ${output.savingsGoal.goalDetailsPage.thisMonth}
+- assertVisible: "This month $0" 
 - assertVisible: ${output.savingsGoal.goalDetailsPage.average}
+- assertVisible: "On Average $50"
 - assertVisible: ${output.savingsGoal.goalDetailsPage.target}
+- assertVisible: "Target $500"
 
-# go back, delete the goal, navigate back to the dashboard to reset the test
+# NAVIGATE BACK TO SAVINGS GOAL LIST
 - runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
 
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
+# VERIFY WE'RE BACK TO SAVINGS GOALS LIST
+- assertVisible: ${output.navigationMenu.savingsGoal}
+
+# NAVIGATE BACK TO HOMEPAGE
 - runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

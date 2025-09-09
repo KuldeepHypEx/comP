@@ -1,6 +1,6 @@
 output.signIn = {
-  email: 'mobileautomation++stage@quickendev.com',
-  password: 'Quicken@01',
+  email: 'bronislav.novak+++basic@quickendev.com',
+  password: 'Test1234',
   qbpEmail: 'Bronislav.Novak+mobileQBP++@quickendev.com',
   qbpPassword: 'Test1234'
 }

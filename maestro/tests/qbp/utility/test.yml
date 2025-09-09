@@ -3,14 +3,19 @@ onFlowStart:
     # - evalScript: ${output.randomName = output.utilities.createRandomName()}
   - evalScript: ${output.requestAccessToken.getAccessToken()}
   - evalScript: ${output.requestDataset.getAllDataset()}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("PERSONAL")}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("BUSINESS")}
+#  - evalScript: ${output.requestCategory.initializeTaxGroups("BUSINESS_S_CORP")}
+#  - evalScript: ${output.requestCategory.createCategoriesBatch()}
   - evalScript: ${output.address.setAddress("33 Fulton street","apt 3","Oakland","CA","94103")}
-  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214981-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214981-" + output.randomName,"CONSULTING_CONTRACTING","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com","BUSINESS")}
+#  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214981-","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com","RENTAL_PROPERTY")}
  # CREATING ACCOUNT
   - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1214981-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
-#  - evalScript: ${output.requestTransaction.initializeTaxGroups("BUSINESS")}
+  - evalScript: ${output.requestTransaction.initializeTaxGroups("BUSINESS")}
 #  - evalScript: ${output.requestTransaction.initializeTaxGroups("BUSINESS_S_CORP")}
-  - evalScript: ${output.requestTransaction.initializeTaxGroups("RENTAL_PROPERTY")}
-  - evalScript: ${output.requestTransaction.generateTransactionsByTaxGroups("CASH_FLOW",output.requestAccount.account.id,"PAYEE ",-1000,"PENDING",true,output.requestClient.client.id,output.requestBusiness.business.id)}
+#  - evalScript: ${output.requestTransaction.initializeTaxGroups("RENTAL_PROPERTY")}
+  - evalScript: ${output.requestTransaction.generateTransactionsByTaxGroups("CASH_FLOW",output.requestAccount.account.id,"PAYEE ",+1000,true,"PENDING",true,output.requestClient.client.id,output.requestBusiness.business.id)}
 #  - evalScript: ${output.requestCategory.getTaxForms()}
 #  - evalScript: ${output.requestCategory.getTaxLineItems()}
 #  - evalScript: ${output.requestCategory.groupTaxLineItemsByFormId(output.requestCategory.taxForms, output.requestCategory.taxLineItems)}

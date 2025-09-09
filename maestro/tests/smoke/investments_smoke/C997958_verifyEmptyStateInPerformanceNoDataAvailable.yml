@@ -2,7 +2,7 @@ appId: ${APP_ID}
 
 onFlowStart:
   - runFlow: "../../pages/utilities/relogin.yml"
-  
+
 tags:
     - simplifi_smoke
 

@@ -1,7 +1,21 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.testId = output.randomName} 
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-1-C1192075-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.account1Id = output.requestAccount.account.id}
+ - evalScript: ${output.requestGoal.initializeContributions(output.account1Id,150)}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-2-C1192075-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.account2Id = output.requestAccount.account.id}
+ - evalScript: ${output.requestGoal.initializeContributions(output.account2Id,200)}
+ - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C1192075-" + output.randomName,20,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts([output.account1Id, output.account2Id])}
 
 tags:
     - simplifi_smoke
@@ -15,18 +29,22 @@ tags:
     file: "../../pages/savingsGoalOperations/createGoalWithMultipleSavedSoFar.yml"
     env:
       goal_type: "Custom"
+      test_case_number: C1192075
+      random: ${output.testId}
       goal_amount: 500
       
       index_0: 0
       saved_amount_0: 450
+      first_account: "ACCOUNT-1-C1192075-"
 
       index_1: 1
       saved_amount_1: 200
+      second_account: "ACCOUNT-2-C1192075-"
 
-# attempt to continue
+# attempt to continue but should fail
 - tapOn: ${output.savingsGoalOperations.create.continue}
 
-# expect validation error
+# expect validation error 
 - assertVisible: "Total saved must be less than goal amount."
 
 # clean up the test

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.0.5/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.2.0/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -83,18 +83,35 @@
         "noRestrictedImports": {
           "level": "error",
           "options": {
-            "paths": {
-              "lodash": "No top-level lodash, import the individual bits you need",
-              "react-use": "Do not import top-level react-use, import from react-use/lib/... because we do not want to include nano-css",
-              "src/colors/index.ios": "No platform color imports",
-              "src/colors/index.android": "No platform color imports",
-              "colors/index.ios": "No platform color imports",
-              "colors/index.android": "No platform color imports",
-              "react-native": {
-                "importNames": ["Text", "SafeAreaView"],
-                "message": "Please use SText instead of Text from react-native.\nUse SafeAreaView from react-native-safe-area-context"
+            "patterns": [
+              {
+                "group": ["lodash"],
+                "message": "No top-level lodash, import the individual bits you need"
+              },
+              {
+                "group": ["react-use"],
+                "message": "Do not import top-level react-use, import from react-use/lib/... because we do not want to include nano-css"
+              },
+              {
+                "group": [
+                  "src/colors/index.ios",
+                  "src/colors/index.android",
+                  "colors/index.ios",
+                  "colors/index.android"
+                ],
+                "message": "No platform color imports"
+              },
+              {
+                "group": ["react-native"],
+                "importNamePattern": "Text",
+                "message": "Please use SText instead of Text from react-native."
+              },
+              {
+                "group": ["react-native"],
+                "importNamePattern": "SafeAreaView",
+                "message": "Use SafeAreaView from react-native-safe-area-context"
               }
-            }
+            ]
           }
         }
       },
@@ -103,7 +120,9 @@
         "useExhaustiveDependencies": "off",
         "noUnusedImports": "error",
         "noUnusedVariables": "error",
-        "useHookAtTopLevel": "error"
+        "useHookAtTopLevel": "error",
+        "noNestedComponentDefinitions": "off",
+        "useUniqueElementIds": "off"
       },
       "performance": {
         "noDelete": "off",
@@ -111,8 +130,7 @@
         "noDynamicNamespaceImportAccess": "off"
       },
       "nursery": {
-        "useUniqueElementIds": "off",
-        "noNestedComponentDefinitions": "off"
+        "noImportCycles": "error"
       }
     }
   },

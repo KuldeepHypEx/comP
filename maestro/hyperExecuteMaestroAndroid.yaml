@@ -47,7 +47,7 @@ framework:
     deviceLog: true
     # network: true
     # App ID to be installed (mandatory field, using <app_id>)
-    appId: lt://APP10160341071755876448363861
+    appId: lt://APP10160301691755711490147733
     # Build name for identification on the automation dashboard
     buildName: maestro-t1
     # All devices are in a private cloud

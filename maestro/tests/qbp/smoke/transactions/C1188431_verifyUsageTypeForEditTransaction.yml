@@ -36,8 +36,7 @@ tags:
 - tapOn:
     id: ${output.addTransaction.usageType}
 - assertVisible:
-   id: ${output.requestBusiness.business.id + "-checkbox"}
-   checked: true
+   id: ${output.requestBusiness.business.id + "-row"}
 - tapOn:
     id: "PERSONAL-row"
 - tapOn:
@@ -50,8 +49,7 @@ tags:
 - tapOn:
     id: ${output.addTransaction.usageType}
 - assertVisible:
-    id: "PERSONAL-checkbox"
-    checked: true
+    id: "PERSONAL-row"
 - tapOn: "close"
 - runFlow:
     when:

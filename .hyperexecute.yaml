@@ -1,5 +1,5 @@
 version: "0.2"
-user: bronislav.novak
+user: suchitra.patra
 key: '********'
 testSuites: []
 pre: [chmod +x maestro/setup-script-android.sh, chmod +x maestro/runTestAndroid.sh, maestro/setup-script-android.sh]
@@ -55,7 +55,7 @@ testSuiteTimeout: 150
 testSuiteStep: 15
 retryOnFailure: true
 maxRetries: 1
-jobID: 89169fff-a86d-4d30-ac5f-8a31e95ac09c
+jobID: d725c27a-5816-4c5d-b021-b7d0b0841d43
 mergeArtifacts: true
 uploadArtefacts:
     - name: MaestroLogs
@@ -86,7 +86,7 @@ framework:
             attributes: []
         devices: []
         deviceSelectionStrategy: ""
-        appId: lt://APP10160341071755876448363861
+        appId: lt://APP10160301691755711490147733
         testSuiteAppId: ""
         xcTestPlanId: ""
         video: true

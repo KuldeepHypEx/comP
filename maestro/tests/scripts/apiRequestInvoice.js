@@ -91,6 +91,7 @@ output.requestInvoice ={
              state = state || "PENDING"
              subtype = subtype || "INVOICE"
              invoiceNumber = invoiceNumber || output.randomName
+             var estimateStatus = subtype === "ESTIMATE" ? state : null
 
               var amount = 0
               for(var i=0; i < this.items.length; i++)
@@ -104,6 +105,7 @@ output.requestInvoice ={
                businessId: this.item.businessId,
                clientId: output.requestClientId.getClientId(),
                customerId: this.item.customerId,
+               estimateStatus: estimateStatus,
                // dueOn (if needed, add a dueOn field here)
                id: null,
                includeBilledItemAttachments: false,
@@ -152,6 +154,7 @@ output.requestInvoice ={
               state = state || "PENDING"
               subtype = subtype || "INVOICE"
               invoiceNumber = invoiceNumber || output.randomName
+              var estimateStatus = subtype === "ESTIMATE" ? state : null
 
               console.log("INVOICE ITEMS: " + JSON.stringify(this.items))
               var amount = 0
@@ -172,6 +175,7 @@ output.requestInvoice ={
                                  "type": transType,
                                  "id": invoiceId,
                                  "sentOn": output.utilities.getCurrentDate(),
+                                 "estimateStatus": estimateStatus
                                  })
 
 

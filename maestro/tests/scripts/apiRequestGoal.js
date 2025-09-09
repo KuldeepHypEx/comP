@@ -22,9 +22,11 @@ getAllGoals()
    },
 initializeContributions(accountId,amount)
 {
-  this.contribution.accountId = accountId
-  this.contribution.amount = amount
-  this.contributions.push(this.contribution)
+  var contribution = {
+    accountId: accountId,
+    amount: amount
+  }
+  this.contributions.push(contribution)
 },
 //saveType: SAVE_FOR_CAR, SAVE_FOR_EMERGENCY_FUND, SAVE_FOR_VACATION, SAVE_FOR_HOME, SAVE_FOR_WEDDING, SAVE_FOR_OTHER
 createGoal(contributionAmount,name,savedAmount,targetAmount,saveType)

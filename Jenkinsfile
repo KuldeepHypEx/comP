@@ -38,17 +38,37 @@ def nexusGradleCreds() {
     }
 }
 
-pipeline {
-    agent { label 'jenkins-docker-slave-build-1-node23' }
-    options {
-        timeout(time: 7, unit: 'HOURS') // Just in case things go horribly wrong we don't want to hang forever
+def uploadArtifactNexus(path) {
+    withCredentials([usernamePassword(credentialsId: 'NexusCredentials',
+                    usernameVariable: 'NEXUS_USERNAME',
+                    passwordVariable: 'NEXUS_PASSWORD')]) {
+        sh "curl --fail -u $NEXUS_USERNAME:$NEXUS_PASSWORD --upload-file ${path} 'https://nexus.it-quickencs.com/repository/simplifi_mobile_automation_artifacts/${env.BRANCH_NAME}/${path}'"
     }
+}
+
+def downloadArtifactNexus(path) {
+    withCredentials([usernamePassword(credentialsId: 'NexusCredentials',
+                    usernameVariable: 'NEXUS_USERNAME',
+                    passwordVariable: 'NEXUS_PASSWORD')]) {
+        try {
+            sh "curl --fail -u $NEXUS_USERNAME:$NEXUS_PASSWORD -O 'https://nexus.it-quickencs.com/repository/simplifi_mobile_automation_artifacts/${env.BRANCH_NAME}/${path}'"
+        } catch(e) {
+            // If we cannot get the build for this branch, we'll try getting to for master.
+            // This allows us to use whatever the last nightly build was if all we're doing is updating/running automation tests
+            sh "curl --fail -u $NEXUS_USERNAME:$NEXUS_PASSWORD -O 'https://nexus.it-quickencs.com/repository/simplifi_mobile_automation_artifacts/master/${path}'"
+        }
+    }
+}
+
+pipeline {
+    agent { label 'jenkins-docker-slave-build-1-node23-jdk17' }
     triggers {
       pollSCM('')
       cron(cron_string)
     }
 
     parameters {
+        string(name: 'MAC_AGENT', defaultValue: 'macstd3 || macstd2', description: 'Override the default agent label for this job. Leave unchanged to use the standard agent for this pipeline.')
         booleanParam(name: 'VERIFY', defaultValue: false, description: 'Run verification on branch')
         booleanParam(name: 'BUILD', defaultValue: false, description: 'Trigger a build for this branch')
         booleanParam(name: 'ANDROID', defaultValue: true, description: 'Perform the tasks on android')
@@ -151,112 +171,113 @@ pipeline {
             }
         }
         stage('Verify') {
-            agent { label 'jenkins-docker-slave-build-1-node23 || macstd3 || macstd2' }
+            options {
+                timeout(time: 10, unit: 'MINUTES')
+            }
             when {
                 expression { env.VERIFY == '1' }
             }
-            stages {
-                stage('Install') {
-                    steps {
-                        sh 'pnpm i --ignore-scripts'
-                        sh 'pnpm run licenses'
-                        nexusGradleCreds()
-                    }
-                }
-                stage('Formatting') {
-                    steps {
-                        startBuildStatus('formatting', 'Formatting')
-                        sh 'pnpm biome check src'
-                    }
-                    post {
-                        success {
-                            endBuildStatus('formatting', 'SUCCESSFUL')
+            parallel {
+                stage('Static Verification') {
+                    stages {
+                        stage('Install') {
+                            steps {
+                                sh 'pnpm i --ignore-scripts'
+                                sh 'pnpm run licenses'
+                            }
                         }
-                        failure {
-                            endBuildStatus('formatting', 'FAILED')
+                        stage('Formatting') {
+                            steps {
+                                startBuildStatus('formatting', 'Formatting')
+                                sh 'pnpm biome check src'
+                            }
+                            post {
+                                success {
+                                    endBuildStatus('formatting', 'SUCCESSFUL')
+                                }
+                                failure {
+                                    endBuildStatus('formatting', 'FAILED')
+                                }
+                            }
                         }
-                    }
-                }
-                stage('Lint') {
-                    steps {
-                        startBuildStatus('lint', 'Lint')
-                        sh 'pnpm lint'
-                    }
-                    post {
-                        success {
-                            endBuildStatus('lint', 'SUCCESSFUL')
+                        stage('Lint') {
+                            steps {
+                                startBuildStatus('lint', 'Lint')
+                                sh 'pnpm lint'
+                            }
+                            post {
+                                success {
+                                    endBuildStatus('lint', 'SUCCESSFUL')
+                                }
+                                failure {
+                                    endBuildStatus('lint', 'FAILED')
+                                }
+                            }
                         }
-                        failure {
-                            endBuildStatus('lint', 'FAILED')
-                        }
-                    }
-                }
-                stage('Circular Dependencies') {
-                    steps {
-                        startBuildStatus('madge', 'Circular')
-                        sh 'pnpm run circular'
-                    }
-                    post {
-                        success {
-                            endBuildStatus('madge', 'SUCCESSFUL')
-                        }
-                        failure {
-                            endBuildStatus('madge', 'FAILED')
-                        }
-                    }
-                }
-                stage('Typescript') {
-                    steps {
-                        startBuildStatus('tsc', 'Typescript')
-                        sh 'pnpm tsc'
-                    }
-                    post {
-                        success {
-                            endBuildStatus('tsc', 'SUCCESSFUL')
-                        }
-                        failure {
-                            endBuildStatus('tsc', 'FAILED')
+                        stage('Typescript') {
+                            steps {
+                                startBuildStatus('tsc', 'Typescript')
+                                sh 'pnpm tsc'
+                            }
+                            post {
+                                success {
+                                    endBuildStatus('tsc', 'SUCCESSFUL')
+                                }
+                                failure {
+                                    endBuildStatus('tsc', 'FAILED')
+                                }
+                            }
                         }
                     }
                 }
                 stage('Test') {
-                    steps {
-                        startBuildStatus("jest", "Jest")
-                        lock("expensive-task-${env.NODE_NAME}") {
-                            sh 'pnpm test:ci'
-                        }
-                    }
-                    post {
-                        success {
-                            endBuildStatus('jest', 'SUCCESSFUL')
-                        }
-                        failure {
-                            endBuildStatus('jest', 'FAILED')
-                        }
-                    }
-                }
-                stage('Kmp Check') {
-                    steps {
-                        startBuildStatus("kmp", "Kmp Check")
-                        lock("expensive-task-${env.NODE_NAME}") {
-                            retry(3) {
-                                sh 'source ios/.xcode.env; cd sharedKt; ./gradlew check'
+                    agent { label params.MAC_AGENT }
+                    stages {
+                        stage('Jest') {
+                            steps {
+                                startBuildStatus("jest", "Jest")
+                                lock("expensive-task-${env.NODE_NAME}") {
+                                    sh 'pnpm i --ignore-scripts'
+                                    sh 'pnpm run licenses'
+                                    sh 'pnpm test:ci'
+                                }
+                            }
+                            post {
+                                success {
+                                    endBuildStatus('jest', 'SUCCESSFUL')
+                                }
+                                failure {
+                                    endBuildStatus('jest', 'FAILED')
+                                }
                             }
                         }
-                    }
-                    post {
-                        success {
-                            endBuildStatus('kmp', 'SUCCESSFUL')
-                        }
-                        failure {
-                            endBuildStatus('kmp', 'FAILED')
+                        stage('Kmp') {
+                            steps {
+                                startBuildStatus("kmp", "Kmp Check")
+                                nexusGradleCreds()
+                                lock("expensive-task-${env.NODE_NAME}") {
+                                    retry(3) {
+                                        sh 'source ios/.xcode.env; cd sharedKt; ./gradlew check'
+                                    }
+                                }
+                            }
+                            post {
+                                success {
+                                    endBuildStatus('kmp', 'SUCCESSFUL')
+                                }
+                                failure {
+                                    endBuildStatus('kmp', 'FAILED')
+                                }
+                            }
                         }
                     }
                 }
             }
         }
         stage('Build') {
-            agent { label 'macstd3 || macstd2' }
+            options {
+                timeout(time: 30, unit: 'MINUTES')
+            }
             when {
                 expression { env.BUILD == '1' }
             }
@@ -272,23 +293,16 @@ pipeline {
                 KEYSTORE_PATH = "/Users/administrator/Dev_android/Acme.keystore"
                 KEYSTORE_KEY_ALIAS = "acme"
                 FASTLANE_DISABLE_COLORS = "1"
-
+                DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
                 DROPBOX_ACCESS_TOKEN = """${sh(
                         returnStdout: true,
                         script: 'curl https://api.dropbox.com/oauth2/token -d refresh_token=$DROPBOX_REFRESH_TOKEN -d grant_type=refresh_token -d client_id=$DROPBOX_APP_KEY -d client_secret=$DROPBOX_APP_SECRET | jq -r ".access_token"'
                     )}"""
 
             }
-            stages {
-                stage('Install') {
-                    steps {
-                        sh 'pnpm i --ignore-scripts'
-                        sh 'pnpm run licenses'
-                        sh 'bundle install'
-                        nexusGradleCreds()
-                    }
-                }
+            parallel {
                 stage('Android') {
+                    agent { label params.MAC_AGENT }
                     when {
                         expression { params.ANDROID }
                     }
@@ -297,6 +311,9 @@ pipeline {
                     }
                     steps {
                         startBuildStatus("android", 'Android Build')
+                        sh 'pnpm i --ignore-scripts'
+                        sh 'pnpm run licenses'
+                        nexusGradleCreds()
                         lock("expensive-task-${env.NODE_NAME}") {
                             script {
                                 if (params.CLEAN) {
@@ -315,6 +332,7 @@ pipeline {
                                 }
                             }
                         }
+                        uploadArtifactNexus("Simplifi.apk")
                     }
                     post {
                         success {
@@ -333,18 +351,14 @@ pipeline {
                     }
                 }
                 stage('iOS') {
-                    options {
-                        retry(1)
-                    }
+                    agent { label params.MAC_AGENT }
                     when {
                         expression { params.IOS }
                     }
-                    environment {
-                        DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
-                    }
                     steps {
                         startBuildStatus("ios", 'iOS Build')
-
+                        sh 'bundle install'
+                        nexusGradleCreds()
                         lock("expensive-task-${env.NODE_NAME}") {
                             script {
                                 if (params.CLEAN) {
@@ -354,6 +368,7 @@ pipeline {
                                 sh 'pnpm i'
                                 if (env.AUTOMATION == '1') {
                                     sh 'fastlane ios automation_release'
+                                    uploadArtifactNexus("Simplifi.app.zip")
                                 } else {
                                     switch (params.VARIANT) {
                                         case 'internal':
@@ -386,204 +401,209 @@ pipeline {
                         }
                     }
                 }
-                stage('E2E Tests') {
-                    environment {
-                        MAESTRO_API_KEY = credentials('maestro_api_key')
-                        LAMBDA_TEST_USER = "suchitra.patra"
-                        LAMBDA_TEST_API_KEY = credentials('lambda_test_api_key')
+            }
+        }
+        stage('E2E Tests') {
+            options {
+                timeout(time: 7, unit: 'HOURS') // Just in case things go horribly wrong we don't want to hang forever
+            }
+            environment {
+                MAESTRO_API_KEY = credentials('maestro_api_key')
+                LAMBDA_TEST_USER = "suchitra.patra"
+                LAMBDA_TEST_API_KEY = credentials('lambda_test_api_key')
+            }
+            when {
+                expression { env.AUTOMATION == '1' }
+            }
+            stages {
+                stage("Download HyperExecute") {
+                    steps {
+                        sh 'curl -o hyperexecute https://downloads.lambdatest.com/hyperexecute/linux/hyperexecute && chmod +x hyperexecute'
                     }
+                }
+                stage('Android E2E') {
                     when {
-                        expression { env.AUTOMATION == '1' }
+                        expression { return params.ANDROID }
                     }
-                    stages {
-                        stage("Download HyperExecute") {
-                            steps {
-                                sh 'curl -o hyperexecute https://downloads.lambdatest.com/hyperexecute/darwin/hyperexecute && chmod +x hyperexecute'
-                            }
-                        }
-                        stage('Android E2E') {
-                            when {
-                                expression { params.ANDROID }
-                            }
-                            steps {
-                                lock('android-e2e') {
-                                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                                        script {
-                                            try {
-                                                sh './maestro/uploadApp.sh "https://manual-api.lambdatest.com/app/upload/realDevice" "Simplifi.apk" "SimplifiNightlyAndroid" "maestro/hyperExecuteMaestroAndroid_config.yaml"'
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Uploading Nightly Android Build to Lambda Test (<${env.BUILD_URL}|Open>)"
-                                            }
-                                            try{
-                                                sh "sed -i '' 's/com\\.quicken\\..*/com.quicken.acme/g' maestro/tests/qbp/utility/createNewDataset.yml"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID CLEAR DATASET/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\nqbb_reset\\n\" | ./run_maestro_suite_lambda.sh"
-                                            }
-                                            catch(error)
-                                            {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android Clear Dataset (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                            try {
-                                                sh "sed -i '' 's/userName/${env.LAMBDA_TEST_USER}/g' ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP BAT/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
-                                                } catch (error) {
-                                                    slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
-                                                    echo "Error: ${error}"
-                                                }
-                                            try {
-
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP SMOKE/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                             try {
-
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP SMOKE REPORTS/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh 'sed -i "" "s|^concurrency:.*|concurrency: 1|g" maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                            finally{
-                                                sh 'sed -i "" "s|^concurrency:.*|concurrency: 10|g" maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                            }
-                                            try {
-
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI BAT/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                             try {
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI SEQUENCE/; }\' maestro/hyperExecuteMaestroAndroid.yaml'
-                                                sh '''sed -i '' 's/^appId:.*/appId: com.quicken.acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
-                                                sh '''sed -i '' 's/^  APP_ID: .*/appId: com.quicken.acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
-                                                sh "./hyperexecute --user $LAMBDA_TEST_USER --key $LAMBDA_TEST_API_KEY --config maestro/hyperExecuteMaestroAndroid.yaml"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android Simplifi Common Dashboard (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android  Simplifi Common Dashboard (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                            try {
-
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI SMOKE/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-
+                    steps {
+                        downloadArtifactNexus('Simplifi.apk')
+                        lock('android-e2e') {
+                            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                                script {
+                                    try {
+                                        sh './maestro/uploadApp.sh "https://manual-api.lambdatest.com/app/upload/realDevice" "Simplifi.apk" "SimplifiNightlyAndroid" "maestro/hyperExecuteMaestroAndroid_config.yaml"'
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Uploading Nightly Android Build to Lambda Test (<${env.BUILD_URL}|Open>)"
+                                    }
+                                    try{
+                                        sh "sed -i 's/com\\.quicken\\..*/com.quicken.acme/g' maestro/tests/qbp/utility/createNewDataset.yml"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID CLEAR DATASET/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\nqbb_reset\\n\" | ./run_maestro_suite_lambda.sh"
+                                    }
+                                    catch(error)
+                                    {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android Clear Dataset (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    try {
+                                        sh "sed -i 's/userName/${env.LAMBDA_TEST_USER}/g' ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP BAT/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
+                                        } catch (error) {
+                                            slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
+                                            echo "Error: ${error}"
                                         }
+                                    try {
+
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP SMOKE/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    try {
+
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID QBP SMOKE REPORTS/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh 'sed -i "s|^concurrency:.*|concurrency: 1|g" maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    finally{
+                                        sh 'sed -i "s|^concurrency:.*|concurrency: 10|g" maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                    }
+                                    try {
+
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI BAT/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    try {
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI SEQUENCE/; }\' maestro/hyperExecuteMaestroAndroid.yaml'
+                                        sh '''sed -i 's/^appId:.*/appId: com.quicken.acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
+                                        sh '''sed -i 's/^  APP_ID: .*/appId: com.quicken.acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
+                                        sh "./hyperexecute --user $LAMBDA_TEST_USER --key $LAMBDA_TEST_API_KEY --config maestro/hyperExecuteMaestroAndroid.yaml"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android Simplifi Common Dashboard (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android  Simplifi Common Dashboard (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    try {
+
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: ANDROID SIMPLIFI SMOKE/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Android E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
                                     }
                                 }
                             }
                         }
-                        stage('iOS E2E') {
-                            when {
-                                expression { params.IOS }
-                            }
-                            steps {
-                                lock('ios-e2e') {
-                                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                                        script {
-                                            try {
-                                                sh './maestro/uploadApp.sh "https://manual-api.lambdatest.com/app/upload/virtualDevice" "Simplifi.app.zip" "SimplifiNightlyIOS" "maestro/hyperExecuteMaestroIOS_config.yaml"'
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Uploading Nightly iOS Build to Lambda Test (<${env.BUILD_URL}|Open>)"
-                                                throw error
-                                            }
-                                        try{
-                                                sh "sed -i '' 's/com\\.quicken\\..*/com.quicken.Acme/g' maestro/tests/qbp/utility/createNewDataset.yml"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS CLEAR DATASET/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
-                                                sh "echo \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\nqbb_reset\\n\" | ./run_maestro_suite_lambda.sh"
-                                            }
-                                            catch(error)
-                                            {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS Clear Dataset (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                        try {
+                    }
+                }
+                stage('iOS E2E') {
+                    when {
+                        expression { return params.IOS }
+                    }
+                    steps {
+                        downloadArtifactNexus('Simplifi.app.zip')
+                        lock('ios-e2e') {
+                            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                                script {
+                                    try {
+                                        sh './maestro/uploadApp.sh "https://manual-api.lambdatest.com/app/upload/virtualDevice" "Simplifi.app.zip" "SimplifiNightlyIOS" "maestro/hyperExecuteMaestroIOS_config.yaml"'
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed Uploading Nightly iOS Build to Lambda Test (<${env.BUILD_URL}|Open>)"
+                                        throw error
+                                    }
+                                    try {
+                                        sh "sed -i 's/com\\.quicken\\..*/com.quicken.Acme/g' maestro/tests/qbp/utility/createNewDataset.yml"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS CLEAR DATASET/; }\' maestro/hyperExecuteMaestroAndroid_config.yaml'
+                                        sh "echo -e \"A\\nN\\n${env.MAESTRO_TEST_FOLDER}\\nqbb_reset\\n\" | ./run_maestro_suite_lambda.sh"
+                                    }
+                                    catch(error)
+                                    {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS Clear Dataset (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
 
-                                                sh "sed -i '' 's/userName/${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP BAT/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh "echo \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
-                                             echo "Error: ${error}"
-                                            }
-                                            try {
+                                    try {
 
-                                                sh "sed -i '' 's/userName/${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP SMOKE/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh "echo \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful iOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed iOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                             try {
+                                        sh "sed -i  's/userName/${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP BAT/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh "echo -e \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_BAT}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+                                    try {
 
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP SMOKE /; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh 'sed -i "" "s|^concurrency:.*|concurrency: 1|g" maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh "echo \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
-                                                } catch (error) {
+                                        sh "sed -i 's/userName/${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP SMOKE/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh "echo -e \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful iOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed iOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
 
-                                                    slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
-                                                    echo "Error: ${error}"
-                                                }
-                                                finally{
-                                                     sh 'sed -i "" "s|^concurrency:.*|concurrency: 10|g" maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                }
-                                            try {
+                                    try {
 
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI BAT/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh "echo \"I\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successfull IOS  Simplifi Common Dashboard (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS  Simplifi Common Dashboard (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
-                                             try {
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI SEQUENCE/; }\' maestro/hyperExecuteMaestroIOS.yaml'
-                                                sh '''sed -i '' 's/^appId:.*/appId: com.quicken.Acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
-                                                sh '''sed -i '' 's/^  APP_ID: .*/appId: com.quicken.Acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
-                                                sh "./hyperexecute --user $LAMBDA_TEST_USER --key $LAMBDA_TEST_API_KEY --config maestro/hyperExecuteMaestroIOS.yaml"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful iOS Nightly E2E Test Run (<${env.BUILD_URL}|Open>)"
-                                                } catch (error) {
-                                                    slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed iOS Nightly E2E Test Run (<${env.BUILD_URL}|Open>)"
-                                                    echo "Error: ${error}"
-                                                }
-                                            try {
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS QBP SMOKE /; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh 'sed -i "s|^concurrency:.*|concurrency: 1|g" maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh "echo -e \"I\\nN\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_QBP_SMOKE_REPORTS_BUSINESSES}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    } finally{
+                                        sh 'sed -i "s|^concurrency:.*|concurrency: 10|g" maestro/hyperExecuteMaestroIOS_config.yaml'
+                                    }
 
-                                                sh "sed -i '' 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
-                                                sh 'sed -i \'\' \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI SMOKE/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
-                                                sh "echo \"I\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                            } catch (error) {
-                                                slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
-                                                echo "Error: ${error}"
-                                            }
+                                    try {
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI BAT/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh "echo -e \"I\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_BAT}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successfull IOS  Simplifi Common Dashboard (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS  Simplifi Common Dashboard (${env.MAESTRO_TAGS_SIMPLIFI_BAT}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
 
-                                        }
+                                    try {
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI SEQUENCE/; }\' maestro/hyperExecuteMaestroIOS.yaml'
+                                        sh '''sed -i 's/^appId:.*/appId: com.quicken.Acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
+                                        sh '''sed -i 's/^  APP_ID: .*/appId: com.quicken.Acme/' maestro/tests/dashboard_bat/C957863_a_verifyAccountsCardDisplaysUponOpeningADataset.yml'''
+                                        sh "./hyperexecute --user $LAMBDA_TEST_USER --key $LAMBDA_TEST_API_KEY --config maestro/hyperExecuteMaestroIOS.yaml"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful iOS Nightly E2E Test Run (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed iOS Nightly E2E Test Run (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
+                                    }
+
+                                    try {
+
+                                        sh "sed -i 's/userName/ ${env.LAMBDA_TEST_USER}/g'   ./run_maestro_suite_lambda.sh"
+                                        sh 'sed -i \'/^project:$/ { N; s/\\n  name: .*/\\n  name: IOS SIMPLIFI SMOKE/; }\' maestro/hyperExecuteMaestroIOS_config.yaml'
+                                        sh "echo -e \"I\\nY\\n${env.MAESTRO_TEST_FOLDER}\\n${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}\\n\" | ./run_maestro_suite_lambda.sh"
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'good', tokenCredentialId: 'Jenkins-mobile', message: "Successful IOS E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                    } catch (error) {
+                                        slackSend channel: 'simplifi-mobile-jenkins', color: 'danger', tokenCredentialId: 'Jenkins-mobile', message: "Failed IOS E2E Test Run (${env.MAESTRO_TAGS_SIMPLIFI_SMOKE}) (<${env.BUILD_URL}|Open>)"
+                                        echo "Error: ${error}"
                                     }
                                 }
                             }

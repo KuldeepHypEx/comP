@@ -145,19 +145,19 @@ output.requestTransaction = {
     {
      this.taxGroupNames.push(name)
     },
-    generateTransactionsByTaxGroups(transType,accountId,payeeName,amount,transState,billable,customerId, businessId,tags, postedOn)
+    generateTransactionsByTaxGroups(transType,accountId,payeeName,amount,isIncome,transState,billable,customerId, businessId,tags, postedOn)
     {
-//         for(var name=0; name < this.taxGroupNames.length; name++)
-//         {
-//           output.requestCategory.initializeTaxGroups(this.taxGroupNames[name])
-//         }
-//         output.requestCategory.generateCategoriesByTaxGroups()
-         output.requestCategory.getAllCategories()
+         for(var name=0; name < this.taxGroupNames.length; name++)
+         {
+           output.requestCategory.initializeTaxGroups(this.taxGroupNames[name])
+         }
+         output.requestCategory.generateCategoriesByTaxGroups(isIncome)
+//         output.requestCategory.getAllCategories()
 
          console.log("LENGTH:  " + output.requestCategory.categories.length)
          for(var category=0; category < output.requestCategory.categories.length; category++)
          {
-          output.utilities.sleep(2000)
+          output.utilities.sleep(1000)
           output.requestTransaction.createTransaction(transType,accountId,payeeName + "- "+category + "-"+ output.randomName,amount,transState,{type:"CATEGORY",id:output.requestCategory.categories[category].id},billable,customerId,businessId)
          }
     }

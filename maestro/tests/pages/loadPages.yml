@@ -108,3 +108,4 @@ appId: ${APP_ID}
 - runScript: "mileage/trip/elements.js"
 - runScript: "accounts/accountsMenuOptions/elements.js"
 - runScript: "estimates/sendEstimate/elements.js"
+- runScript: "estimates/estimateOptions/elements.js"

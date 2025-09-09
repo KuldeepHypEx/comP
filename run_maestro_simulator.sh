@@ -111,22 +111,22 @@ if [ "$login" = "Y" ] || [ "$login" = "y" ]; then
   evalScript='- evalScript: ${output.config.userName = MAESTRO_USERNAME}\n- evalScript: ${output.config.password = MAESTRO_PASSWORD}'
 
   #Initializing output.config.UserName and output.config.password. Use if for api authentication
-#  read -p "Reset Testing Environment? Y/N: " reset
+  read -p "Reset Testing Environment? Y/N: " reset
 
-#  if [ "$reset" = "Y" ] || [ "$reset" = "y" ]; then
-#
-#       read -p "Do you want to Create new Dataset or Delete current? C/D: " create
-#
-#       if [ "$create" = "C" ] || [ "$create" = "c" ]; then
-#         createDataset="- runScript: 'tests/scripts/createDatasetScript.js'"
-#       elif [ "$create" = "D" ] || [ "$create" = "d" ]; then
-#         createDataset="- runScript: 'tests/scripts/resetDatasetScript.js'"
-#       else
-#         exit 1
-#       fi
-#  elif [ "$reset" != "N" ] && [ "$reset" != "n" ]; then
-#    exit 1
-#  fi
+  if [ "$reset" = "Y" ] || [ "$reset" = "y" ]; then
+
+       read -p "Do you want to Create new Dataset or Delete current? C/D: " create
+
+       if [ "$create" = "C" ] || [ "$create" = "c" ]; then
+         createDataset="- runScript: 'tests/scripts/createDatasetScript.js'"
+       elif [ "$create" = "D" ] || [ "$create" = "d" ]; then
+         createDataset="- runScript: 'tests/scripts/resetDatasetScript.js'"
+       else
+         exit 1
+       fi
+  elif [ "$reset" != "N" ] && [ "$reset" != "n" ]; then
+    exit 1
+  fi
 
 elif [ "$login" = "N" ] || [ "$login" = "n" ]; then
     keychain=""

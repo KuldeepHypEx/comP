@@ -5,9 +5,9 @@ onFlowStart:
   - evalScript: ${output.requestDataset.getAllDataset()}
 #  CREATING BUSINESS
   - evalScript: ${output.address.setAddress("67944 Fulton street","apt 3","Oakland","CA","94103")}
-  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS 1","RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1059077-" + output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
   # CREATING ACCOUNT
-  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 1","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1059077-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # FIND CATEGORY ID
   - evalScript: ${output.requestCategory.findCategoryByName("Advertising")}
   - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
@@ -17,12 +17,12 @@ onFlowStart:
   - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION WITH CATEGORY: ADVERTISING, PAYEE: PAYEE 1, TAG: VACATION, ACCOUNT: ACCOUNT 1, BUSINESS: BUSINESS 1
-  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 1",-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE-C1059077-" + output.randomName,-1000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
   ############################################################################################################################
 
   # CREATING ACCOUNT
-  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 2","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT2-C1059077-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # FIND CATEGORY ID
   - evalScript: ${output.requestCategory.findCategoryByName("Car Wash")}
   - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
@@ -32,12 +32,12 @@ onFlowStart:
   - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION WITH CATEGORY: CAR WASH, PAYEE: PAYEE 2, TAG: REIMBURSABLE, ACCOUNT: ACCOUNT 2, BUSINESS: BUSINESS 1
-  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 2",-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE2-C1059077-" + output.randomName,-500,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
   ##########################################################################################################################
 
   # CREATING ACCOUNT
-  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT 3","CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT3-C1059077-" + output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
   # FIND CATEGORY ID
   - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
   - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
@@ -47,7 +47,7 @@ onFlowStart:
   - evalScript: ${output.requestTransaction.tags = [{"id":output.requestTag.tag.id}]}
 
   # CREATING TRANSACTION WITH CATEGORY: BUSINESS INCOME, PAYEE: PAYEE 3, TAG: TAX RELATED, ACCOUNT: ACCOUNT 3, BUSINESS: BUSINESS 1
-  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE 3",6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
+  - evalScript: ${output.requestTransaction.createTransaction("CASH_FLOW",output.requestAccount.account.id,"PAYEE3-C1059077-" + output.randomName,6000,"CLEARED",output.requestBillableItem.category,true,"",output.requestBusiness.business.id, output.requestTransaction.tags,output.utilities.getDateMinusDays(1))}
 
   ########################################################################################################################
 
@@ -64,18 +64,18 @@ tags:
 - runFlow: '../../../pages/reports/taxes/navigateToTaxesReport.yml'
 - runFlow: '../../../pages/reports/resetFilters.yml'
 - tapOn:
-   id: "BUSINESS 1 Schedule E"
+   id: ${"BUSINESS-C1059077-" + output.randomName + " " + "Schedule E"}
 
 # VERIFY DATA
 - assertVisible: "$6,000.00" # INCOME
 - assertVisible: "$1,500.00" # EXPENSE
 - assertVisible: "$4,500.00" # NET INCOME
 - assertVisible:
-    text: "Rents received $6,000.00"
+    text: 'Rents received[\s\S]*\$6,000\.00'
 - assertVisible:
-    text: "Advertising $1,000.00"
+    text: 'Advertising[\s\S]*\$1,000\.00'
 - assertVisible: 
-    text: "Auto expense $500.00"
+    text: 'Auto expense[\s\S]*\$500\.00'
 
 # APPLY CATEGORY FILTER
 - tapOn:
@@ -103,7 +103,7 @@ tags:
 - assertVisible: "-$1,000.00" # TOTAL (Income minus Expenses)
 
 - assertVisible:
-    text: "Advertising $1,000.00"
+    text: 'Advertising[\s\S]*\$1,000\.00'
 
 # APPLY PAYEES FILTER
 - tapOn:
@@ -119,7 +119,7 @@ tags:
     text: ${output.taxesFilters.payees}
 
 - tapOn:
-    text: "^PAYEE 2.*"
+    text: "^PAYEE2.*"
 
 - tapOn:
     text: ${output.taxesReportFilterPayees.apply}
@@ -136,7 +136,7 @@ tags:
     index: 1
 
 - assertVisible:
-    text: "Auto expense $500.00"
+    text: 'Auto expense[\s\S]*\$500\.00'
 
 
 # APPLY TAGS FILTER
@@ -170,7 +170,7 @@ tags:
     index: 1
 
 - assertVisible:
-    text: "Rents received $6,000.00"
+    text: 'Rents received[\s\S]*\$6,000\.00'
 
 # APPLY ACCOUNTS FILTER
 - tapOn:
@@ -186,10 +186,10 @@ tags:
     text: ${output.taxesFilters.accounts}
 
 - tapOn:
-    text: "^ACCOUNT 2.*"
+    text: "^ACCOUNT2.*"
 
 - tapOn:
-    text: "^ACCOUNT 3.*"
+    text: "^ACCOUNT3.*"
 
 - tapOn:
     text: "Apply"
@@ -204,9 +204,9 @@ tags:
 - assertVisible: "$5,500.00" # TOTAL Income minus Expenses
 
 - assertVisible:
-    text: "Rents received $6,000.00"
+    text: 'Rents received[\s\S]*\$6,000\.00'
 - assertVisible:
-    text: "Auto expense $500.00"
+    text: 'Auto expense[\s\S]*\$500\.00'
 
 - runFlow:
     file: '../../../pages/reports/taxes/navigateBackToTaxesReport.yml'

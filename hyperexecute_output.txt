@@ -1,0 +1,6 @@
+cli os: darwin, cli arch: arm64
+Upstream version details: {Name:cli Min:0.2.265 Max:0.2.299} 
+Current binary version 0.2.297 is less than max upstream version 0.2.299.
+Auto updating binary ...................
+Download url: https://downloads.hyperexecute.cloud/hyperexecute/cli/0.2.299/darwin/hyperexecute
+2025-08-22T09:45:30-07:00    error    Unable to update binary: ERR::BIN::UPD     Unable to update binary. context deadline exceeded (Client.Timeout or context cancellation while reading body)

@@ -74,8 +74,10 @@ tags:
 - assertVisible: ${"BILLABLE ITEM-C1133910-" + output.randomName + ".*"}
 - assertVisible: ${"TRANS1-C1133910.*"}
 
-- scroll
-- scroll
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "2 transactions • $2,000.00"
 - assertVisible: "2 transactions • $2,000.00" # VERIFY 2 TRANSACTIONS IN EXPENSES SECTION
 - assertVisible: "TRANS2-C1133910"
 - assertVisible: "Non-billable"

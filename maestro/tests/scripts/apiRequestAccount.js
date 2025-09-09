@@ -20,6 +20,7 @@ output.requestAccount ={
            },
     getAccountsByName(name)
     {
+     this.accountIds = []
      this.getAllAccounts()
      var accounts = this.accounts.filter(item => item.name == name);
      if(accounts.length==0)

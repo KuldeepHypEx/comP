@@ -27,6 +27,12 @@ tags:
       ACCOUNTING_TYPE: ${output.business.accountingType.accrual}
       EMAIL: ${output.randomName + "@yahoo.com"}
 
+- evalScript: ${BUSINESS_NAME = null}
+- evalScript: ${INDUSTRY = null}
+- evalScript: ${BUSINESS_STRUCTURE = null}
+- evalScript: ${COLOR = null}
+- evalScript: ${ACCOUNTING_TYPE = null}
+- evalScript: ${EMAIL = null}
 # Step 3: Assert created business appears in the list
 - runFlow:
     file: '../../../pages/navigationMenu/scrollDown.yml'

@@ -91,11 +91,15 @@ export PATH=$ANDROID_HOME/platform-tools:$PATH
 
 Android Studio needs to be able to find your local Node.js binary. After opening Android Studio open the "Tools" menu and select "Create command line launcher". This will allow you to use the `studio` command in your terminal to open the Simplifi project:
 
-`studio app/android`
+`studio android`
 
 The above command will open our project in Android Studio. If you get errors in the IDE you will likely need to install a few versions of the Android SDK in the SDK manager. You may notice a pop up saying the Android Gradle Plugin can be upgraded. Do not upgrade your gradle plugin as the newest version breaks the Android build. Note that the project will not build until you have completed the "Installing Dependencies" step later in the README.
 
 Your Android development environment is now ready!
+
+If you are having trouble with Android studio, you can try and manually trigger an Android build with:
+
+`pnpm run android`
 
 #### Installing Dependencies
 
@@ -226,4 +230,3 @@ TWA is built using a library called Bubblewrap. (https://github.com/GoogleChrome
   Please refer to the below links to learn more about TWAs:
   https://github.com/GoogleChromeLabs/bubblewrap/tree/main/packages/cli#bubblewrap-cli
   Bubblewrap CLI documentation: https://github.com/GoogleChromeLabs/bubblewrap/blob/main/packages/cli/README.md
-# comP

@@ -74,6 +74,11 @@ tags:
     id: ${output.estimate.discountText}
 - inputText: "15"
 - pressKey: Enter
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: "$55.25"
 - assertVisible: "$55.25"
 
 # VERIFY TOTAL AFTER APPLYING $ DISCOUNT

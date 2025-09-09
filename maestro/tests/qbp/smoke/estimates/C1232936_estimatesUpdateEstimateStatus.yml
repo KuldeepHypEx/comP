@@ -1,0 +1,79 @@
+appId: ${APP_ID}
+onFlowStart:
+  - runFlow: "../../../pages/utilities/relogin.yml"
+  # Creating setup for a test
+  - evalScript: ${output.requestAccessToken.getAccessToken()}
+  - evalScript: ${output.requestDataset.getAllDataset()}
+
+  # CREATING BUSINESS
+  - evalScript: ${output.address.setAddress("67934 Fulton street","apt 3","Oakland","CA","94103")}
+  - evalScript: ${output.requestBusiness.createBusiness("BUSINESS-C1214986-"+ output.randomName,"RENTAL_PROPERTY","SOLE_PROPRIETOR","bizColor1",output.address,"Test@yahoo.com")}
+  # CREATING ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C1214986-" +output.randomName,"CHECKING","BUSINESS",output.requestBusiness.business.id,1000000,"2024-09-03")}
+  # CREATE CLIENT
+  - evalScript: ${output.requestClient.createClient("Bronislav","Novak",output.requestBusiness.business.id,"CLIENT-C1214986-" + output.randomName)}
+  # CREATING A/R ACCOUNT
+  - evalScript: ${output.requestAccount.createAccount("ACCOUNTS_RECEIVABLE","Client Invoices - BUSINESS-C1214986-"+ output.randomName ,"ACCOUNTS_RECEIVABLE ","BUSINESS",output.requestBusiness.business.id,0)}
+  # CREATING GLOBAL ITEM
+  - evalScript: ${output.requestCategory.findCategoryByName("Business Income")}
+  - evalScript: ${output.requestBillableItem.category["id"] = output.requestCategory.category.id}
+  - evalScript: ${output.requestBillableItem.category["type"] = "CATEGORY"}
+  - evalScript: ${output.requestBillableItem.createGlobalItem("ITEM-C1214986-" + output.randomName,100,
+      false,output.requestBillableItem.category)}
+  # INITIALIZING ITEMS FOR ESTIMATE
+  #initializeItem(invoiceType,itemId,categoryId,units,rate,businessId,customerId,projectId,tags,isBillable,isTaxable,clearItems)
+  - evalScript: ${output.requestInvoice.initializeItem("INVOICE_BILLABLE_ITEM",output.requestBillableItem.globalItem.id,
+      output.requestBillableItem.globalItem.coa["id"],5,
+      output.requestBillableItem.globalItem.rate,
+      output.requestBusiness.business.id,output.requestClient.client.id,
+      output.requestProject.project.id,[],true,false)}
+
+  # CREATING AN ESTIMATE
+  - evalScript: ${output.requestInvoice.createInvoice("INVOICE",output.requestAccount.account.id,"PENDING","ESTIMATE","C1214986")}
+
+onFlowComplete:
+  - evalScript:  ${output.requestInvoice.deleteInvoices()}
+  - evalScript:  ${output.requestBillableItem.deleteGlobalItems()}
+  - evalScript:  ${output.requestClient.deleteClient()}
+  - evalScript:  ${output.requestAccount.deleteAccounts()}
+  - evalScript: ${output.requestBusiness.deleteBusinesses()}
+tags:
+  - qbp_smoke
+  - qbp_estimate
+---
+
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+# MARK INVOICE AS SEND
+- evalScript: ${output.requestInvoice.markAsSend(output.requestInvoice.invoice.id, "INVOICE",
+    output.requestAccount.account.id,"PENDING","INVOICE","C1214986")}
+- runFlow: '../../../pages/invoices/navigateToInvoices.yml'
+- tapOn: ${output.invoices.estimates}
+# CHANGE STATUS OF THE ESTIMATE TO ACCEPTED AND VERIFY THE CHANGE
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn:
+    id: ${output.estimateOptions.accepted}
+- assertVisible:
+    id: ${"Accepted-" + output.requestInvoice.invoice.id}
+# CHANGE STATUS OF THE ESTIMATE TO DECLINED AND VERIFY THE CHANGE
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn:
+    id: ${output.estimateOptions.declined}
+- assertVisible:
+    id: ${"Declined-" + output.requestInvoice.invoice.id}
+# CHANGE STATUS TO THE ORIGINAL STATE (SENT) AND VERIFY THE CHANGE
+- scrollUntilVisible:
+    element:
+      text: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn: ${"CLIENT-C1214986-" + output.randomName}
+- tapOn:
+    id: ${output.estimateOptions.pending}
+- assertVisible:
+    id: ${"Sent-" + output.requestInvoice.invoice.id}
+- runFlow: '../../../pages/navigationMenu/navigateToDashboard.yml'

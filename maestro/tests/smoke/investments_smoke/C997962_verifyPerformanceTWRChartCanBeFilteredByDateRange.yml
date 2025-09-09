@@ -7,12 +7,17 @@ tags:
     - simplifi_smoke
 
 ---
-
 # get to performance --> open the timeframe --> change to last week
 - runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
 
+# need to get till Last Month is visible
+- swipe:
+   from: 
+     text: "All accounts" 
+   direction: LEFT
+
 - tapOn: ${output.investmentPerformance.defaultMenu.lastMonth}
-- tapOn: "Last week"
+- tapOn: ${output.investmentPerformance.defaultMenu.lastWeek}
 
 # ensure you are able to see the change in timeframe
 - assertVisible: "Last week"

@@ -12,11 +12,9 @@ output.savingsGoal = {
         available: "Available",
         spent: "Spent",
         leftToSave: "Left To Save",
-        thisMonth: "This month Title",
-        average: "On Average Title",
-        target: "Target Title",
+        thisMonth: "This month|This month Title",
+        average: "On Average|On Average Title",
+        target: "Target|Target Title",
         backButton: "BackArrow",
     },
 }
-   
-   

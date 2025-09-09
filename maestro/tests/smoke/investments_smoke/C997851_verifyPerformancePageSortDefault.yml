@@ -4,7 +4,7 @@ onFlowStart:
   - runFlow: "../../pages/utilities/relogin.yml"
 
 tags:
-  - simplifi_smoke_1
+    - simplifi_smoke
 
 ---
 - runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'

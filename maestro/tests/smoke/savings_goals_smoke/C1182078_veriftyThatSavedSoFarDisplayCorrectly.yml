@@ -1,60 +1,55 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-1-C1182078-" + output.randomName,"CHECKINGS","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,150)}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-2-C1182078-" + output.randomName,"CHECKINGS","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,200)}
+ - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C1182078-" + output.randomName,20,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ # Clean up test data
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-1-C1182078-" + output.randomName))}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-2-C1182078-" + output.randomName))}
 
 tags:
     - simplifi_smoke
 
 ---
+# Refresh to sync API changes
+- tapOn:
+    id: ${output.navigationMenu.refresh}
 
-# create a goal with two "Saved So Far" contributions
-- tapOn: ${output.navigationMenu.menuIcon}
-- tapOn: ${output.navigationMenu.savingsGoal}
+# Navigate to savings goals
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.savingsGoal}
 
-- runFlow:
-    file: "../../pages/savingsGoalOperations/createGoalWithMultipleSavedSoFar.yml"
-    env:
-      goal_type: "Custom"
-      goal_amount: 500
-      
-      index_0: 0
-      saved_amount_0: 150
+# Verify goal is visible in the list
+- tapOn: "GOAL-C1182078-${output.randomName}"
 
-      index_1: 1
-      saved_amount_1: 200
+# Verify goal details page shows correct saved amounts
+- assertVisible: "GOAL-C1182078-${output.randomName}"
+- assertVisible: "ACCOUNT-1-C1182078-${output.randomName}"
+- assertVisible: "ACCOUNT-2-C1182078-${output.randomName}"
 
-      
-# continue
-- tapOn: ${output.savingsGoalOperations.create.continue}
-- runFlow:
-    when:
-      true: ${target_date == 'No'}
-    commands:
-      - tapOn:
-          id: ${output.savingsGoalOperations.create.targetGoalDateToggle}
-- runFlow:
-    when:
-      true: ${monthly_contribution == 'No'}
-    commands:
-      - tapOn:
-          id: ${output.savingsGoalOperations.create.monthlyContribution}
-      - "eraseText"
-      - pressKey: "enter"
-- tapOn: ${output.savingsGoalOperations.create.createButton}
-
-# testing 
+# Test the main assertion - verify total saved amount
 - evalScript: |
-    var total = ${saved_amount_0} + ${saved_amount_1};
+    var expectedTotal = 150 + 200;
     return {
-      expectedSavedText: "$" + total + " saved so far",
-      actualCopiedText: maestro.copiedText
+        expectedSavedText: "$" + expectedTotal + " saved so far"
+        actualCopiedText: maestro.copiedText
     }
 - assertTrue: ${actualCopiedText == expectedSavedText}
 
-# clean up the test
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
+# Navigate back to savings goal list
+- runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
+
+# Navigate back to dashboard
 - runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

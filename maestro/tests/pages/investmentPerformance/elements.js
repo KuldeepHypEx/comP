@@ -8,6 +8,7 @@ output.investmentPerformance = {
         twr: "TWR",
         irr: "IRR",
         lastMonth: "Last month",
+        lastWeek: "Last week",
         gradient: "Highest - Lowest",
         sortOrder: "Last month (% change)"
     },

@@ -65,12 +65,22 @@ tags:
       ID: "TRUE"
 - tapOn:
     id: ${"ITEM-C1214982-" + output.randomName}
-- evalScript: ${ID=null}
+
 
 - tapOn: ${output.estimateItems.next}
+
+- runFlow:
+    file: '../../../pages/navigationMenu/scrollDown.yml'
+    env:
+      ELEMENT: ${output.estimate.notes}
+      ID: "TRUE"
 - tapOn:
     id: ${output.estimate.notes}
-- tapOn: "Notes & instructions"
+
+- evalScript: ${ID=null}
+
+- tapOn: # "Notes & instructions"
+    id: "notes-modal-field"
 - inputText: "NOTES: C1214982"
 - tapOn: "Update"
 - runFlow:

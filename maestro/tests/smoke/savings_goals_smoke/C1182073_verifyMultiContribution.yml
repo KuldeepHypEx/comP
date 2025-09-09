@@ -1,60 +1,53 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-1-C1182073-" + output.randomName,"CHECKINGS","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-2-C1182073-" + output.randomName,"CHECKINGS","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,50)}
+ - evalScript: ${output.requestGoal.createGoal(500,"GOAL-C1182073-" + output.randomName,20,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-1-C1182073-" + output.randomName))}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-2-C1182073-" + output.randomName))}
 
 tags:
     - simplifi_smoke
-
+  
 ---
 
-# create a goal with two "Saved So Far" contributions
-- tapOn: ${output.navigationMenu.menuIcon}
-- tapOn: ${output.navigationMenu.savingsGoal}
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
+- tapOn:
+    id: ${output.navigationMenu.menuIcon}
+- tapOn:
+    text: ${output.navigationMenu.savingsGoal}
 
-- runFlow:
-    file: "../../pages/savingsGoalOperations/createGoalWithMultipleSavedSoFar.yml"
-    env:
-      goal_type: "Custom"
-      goal_amount: 500
-      
-      index_0: 0
-      saved_amount_0: 150
-
-      index_1: 1
-      saved_amount_1: 200
-
-# continue
-- tapOn: ${output.savingsGoalOperations.create.continue}
+# VERIFY THE THAT WE CAN SEE THE LIST OF ACCOUNTS BELOW AVAIBLE BY ACCOUNT
+- tapOn: "GOAL-C1182073-${output.randomName}"
 - runFlow:
     when:
-      true: ${target_date == 'No'}
+      true: ${APP_ID == "com.quicken.acme" } #Android
     commands:
-      - tapOn:
-          id: ${output.savingsGoalOperations.create.targetGoalDateToggle}
+      - assertVisible: "Available by account"
 - runFlow:
     when:
-      true: ${monthly_contribution == 'No'}
+      true: ${APP_ID == "com.quicken.Acme" } #IOS
     commands:
-      - tapOn:
-          id: ${output.savingsGoalOperations.create.monthlyContribution}
-      - "eraseText"
-      - pressKey: "enter"
-- tapOn: ${output.savingsGoalOperations.create.createButton}
+      - assertVisible: "GoalAccountTitle"
+- assertVisible: "GOAL-C1182073-${output.randomName}"
+- assertVisible: "ACCOUNT-1-C1182073-${output.randomName}"
+- assertVisible: "ACCOUNT-2-C1182073-${output.randomName}"
 
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/contributeToGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
+# VERIFY WE'RE BACK TO GOAL DETAILS
+- assertVisible: "GOAL-C1182073-${output.randomName}"
 
-# find out what the contribution linked account is on the BAT automation account
-
-- assertVisible: "Manual Checkings"
-
-# clean up the test
+# NAVIGATE BACK TO GOAL PAGE
 - runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
+
+# NAVIGATE BACK TO HOMEPAGE
 - runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

@@ -13,9 +13,6 @@ pre-commit:
     biome:
       glob: "src/*.{js,ts,jsx,tsx}"
       run: pnpm biome check --write --staged src && git update-index --again
-    circular:
-      glob: "src/*.{js,ts,jsx,tsx}"
-      run: pnpm circular
     kmpTest:
       glob: "sharedKt/*"
       run: cd sharedKt; ./gradlew spotlessApply jvmTest

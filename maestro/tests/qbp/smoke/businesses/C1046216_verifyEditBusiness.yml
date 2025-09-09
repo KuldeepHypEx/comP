@@ -30,7 +30,13 @@ tags:
 # Editing Business
 - tapOn:
     id: ${output.business.businessName}
-- inputText: "!"
+- longPressOn:
+    id: ${output.business.businessName}
+- longPressOn:
+    id: ${output.business.businessName}
+- tapOn: "Select All"
+- eraseText
+- inputText: ${"BUSINESS-C1046216-" +output.randomName + "!"}
 - tapOn:
     id: ${output.business.industry}
 - tapOn:

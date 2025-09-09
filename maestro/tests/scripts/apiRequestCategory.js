@@ -256,15 +256,25 @@ initializeTaxGroups(name)
 {
    this.taxGroupCategoryNames.push(name)
 },
-generateCategoriesByTaxGroups() {
+generateCategoriesByTaxGroups(isIncome) {
     this.getTaxLineItems();  // fetch latest tax line items
     var usageType;
-    var taxPayload;
     var taxId=''
+    var transactionType = "EXPENSE"
+    if(isIncome==true)
+    {
+     transactionType="INCOME"
+    }
+
+
     for (var itemIndex = 0; itemIndex < this.taxLineItems.length; itemIndex++) {
         var taxItem = this.taxLineItems[itemIndex];
         taxId='';
         this.taxFields={}
+//        if(itemIndex > 21)
+//        {
+//         break
+//        }
         // Loop through each category name in your group
         for (var groupIndex = 0; groupIndex < this.taxGroupCategoryNames.length; groupIndex++) {
             var categoryName = this.taxGroupCategoryNames[groupIndex];
@@ -274,6 +284,7 @@ generateCategoriesByTaxGroups() {
                 // For personal, taxFields is a string
                 taxId= taxItem.id;  // e.g., "USA_258"
                 usageType = "PERSONAL";
+                this.taxFields = null
             } else {
                 // For business, taxFields is an object mapping category name -> tax id
                 this.setTaxField(categoryName, taxItem.id)
@@ -289,15 +300,133 @@ generateCategoriesByTaxGroups() {
 
         }
         // Create the category
+        output.utilities.sleep(1000)
         this.createCategory(
-            "EXPENSE",
-            `YAA-${itemIndex}-${output.randomName}`,
+            transactionType,
+            `${taxItem.id}-${itemIndex}-${output.randomName}`,
             usageType,
             0,
             taxId
         )
     }
-}
+},
+createCategoriesBatch(parentId){
+     console.log("TAX GROUPS: " + this.taxGroupCategoryNames)
+     parentId = parentId || null
+     this.getTaxLineItems();  // fetch latest tax line items
+     var usageType;
+     var taxId=''
+     var payLoad = []
+     for (var itemIndex = 0; itemIndex < this.taxLineItems.length; itemIndex++) {
+         var taxItem = this.taxLineItems[itemIndex];
+         taxId='';
 
+         if(itemIndex > 2)
+         {
+          break
+         }
+         // Loop through each category name in your group
+         for (var groupIndex = 0; groupIndex < this.taxGroupCategoryNames.length; groupIndex++) {
+             var categoryName = this.taxGroupCategoryNames[groupIndex];
+
+
+             if (categoryName === 'PERSONAL') {
+                 // For personal, taxFields is a string
+                 taxId= taxItem.id;  // e.g., "USA_258"
+                 usageType = "PERSONAL";
+                 this.taxFields = null
+             } else {
+                 // For business, taxFields is an object mapping category name -> tax id
+                 this.setTaxField(categoryName, taxItem.id)
+                 usageType = "BUSINESS";
+             }
+
+             // Set taxFields for this iteration
+
+ //            console.log(`CATEGORY NAME: ${categoryName}`);
+ //            console.log(`ITEM: ${JSON.stringify(taxItem)}`);
+ //            console.log(`TAX FIELDS: ${JSON.stringify(this.taxFields)}`);
+         }
+        var category = {}
+        category["parentClientId"] = parentId
+        category["clientId"] = output.requestClientId.getClientId()
+        category["txfId"] = taxId
+        category["name"] = taxItem.name + "-" + output.randomName
+        category["txfIds"] =this.taxFields
+
+        payLoad.push(category)
+        this.taxFields={}
+
+}
+console.log(JSON.stringify(payLoad))
+     var response = http.put(output.config.url + "/categories"
+            ,{
+                headers: {
+            "Content-Type":"application/json",
+            "Authorization": "Bearer "+ output.config.access_token,
+           "qcs-dataset-id":output.config.datasets[0].id
+            },
+            body: JSON.stringify(
+                 {
+                   "resources": payLoad
+                 }
+
+            )
+        }
+        )
+    var data;
+    data = JSON.parse(response.body);
+//    try {
+//      if (response && typeof response.body === "string") {
+//        data = JSON.parse(response.body);
+//      } else if (response && response.body) {
+//        data = response.body;
+//      } else {
+//        data = {};
+//      }
+//    } catch (e) {
+//      // Fallback if a helper like json() exists in your env
+//      try {
+//        if (typeof json === "function") {
+//          data = json(response.body);
+//        } else {
+//          data = {};
+//        }
+//      } catch (e2) {
+//        data = {};
+//      }
+//    }
+
+    console.log("RAW RESPONSE: " + JSON.stringify(data));
+
+    // Ensure items is an array
+    var items = [];
+    if (data && data.items && typeof data.items.length === "number") {
+      items = data.items;
+    }
+    console.log("ITEMS: " + JSON.stringify(items));
+
+    // Extract INNER resource objects (i.resource.resource)
+    var innerResources = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it && it.resource && it.resource.resource) {
+        // Optional: only keep successful ones
+        if (!it.code || it.code === 201) {
+          innerResources.push(it.resource.resource);
+        }
+      }
+    }
+    console.log("INNER RESOURCES: " + JSON.stringify(innerResources));
+
+    // Initialize categories and append (flatten) without spread
+    if (!this.categories || typeof this.categories.length !== "number") {
+      this.categories = [];
+    }
+    Array.prototype.push.apply(this.categories, innerResources);
+
+    console.log("CREATED NEW CATEGORIES: " + JSON.stringify(this.categories));
+
+}
 
 }

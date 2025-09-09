@@ -1,40 +1,56 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C948906-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,100)}
+ - evalScript: ${output.requestGoal.createGoal(1000,"GOAL-C948906-" + output.randomName,50,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts(output.requestAccount.getAccountsByName("ACCOUNT-C948906-" + output.randomName))}
 
 tags:
     - simplifi_smoke
-
 ---
+# Refresh to sync API changes with UI
+- tapOn:
+    id: ${output.navigationMenu.refresh}
 
+# Navigate to Savings Goals
 - tapOn: ${output.navigationMenu.menuIcon}
 - tapOn: ${output.navigationMenu.savingsGoal}
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/createGoal.yml'
-    env:
-      goal_type: 'Custom'
-      
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/contributeToGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
-# saves state of detail, like available amount, saved so far, etc.
+
+# Verify goal is visible and tap on it
+- assertVisible: "GOAL-C948906-${output.randomName}"
+- tapOn:
+    text: "GOAL-C948906-${output.randomName}"
+
+# Save detials for this page 
 - runFlow: '../../pages/savingsGoalOperations/saveGoalDetailState.yml'
+
+# Withdraw from the goal
 - runFlow: 
     file: '../../pages/savingsGoalOperations/withdrawFromGoal.yml'
     env:
-      goal_name: "${output.randomName}"
+      goal_name: "GOAL-C948906-${output.randomName}"
       withdraw_reason: 'anotherPurpose'
-      withdraw_amount: ${Math.floor(output.randomNumber/4)}
+      withdraw_amount: $10
+      test_number: C948906
+- extendedWaitUntil: 
+    visible: "GOAL-C948906-${output.randomName}"
+    timeout: 10000
+
+# Check what changes occured after withdraw
 - runFlow: 
     file: '../../pages/savingsGoalOperations/checkChangeInDetailPageAfterWithdraw.yml'
     env:
-      withdraw_type: 'anotherPurpose'
+      withdraw_reason: 'anotherPurpose'
+
+# Navigate back to savings goals list
 - runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
 
-- runFlow: 
-    file: '../../pages/savingsGoalOperations/deleteGoal.yml'
-    env:
-      goal_name: "${output.randomName}"
+# Navigate back to dashboard
 - runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

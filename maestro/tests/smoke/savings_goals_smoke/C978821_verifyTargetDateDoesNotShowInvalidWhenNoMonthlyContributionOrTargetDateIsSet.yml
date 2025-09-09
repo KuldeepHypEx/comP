@@ -1,13 +1,26 @@
 appId: ${APP_ID}
 
 onFlowStart:
-  - runFlow: "../../pages/utilities/relogin.yml"
+ - runFlow: "../../pages/utilities/relogin.yml"
+ - evalScript: ${output.requestAccessToken.getAccessToken()}
+ - evalScript: ${output.requestDataset.getAllDataset()}
+ - evalScript: ${output.testId = output.randomName} 
+ - evalScript: ${output.requestAccount.createAccount("BANK","ACCOUNT-C978821-" + output.randomName,"CHECKING","PERSONAL","",1000000,output.utilities.getCurrentDate())}
+ - evalScript: ${output.requestGoal.initializeContributions(output.requestAccount.account.id,100)}
+ - evalScript: ${output.requestGoal.createGoal(1000,"GOAL-C978821-" + output.randomName,50,5000,"SAVE_FOR_VACATION")}
+
+onFlowComplete:
+ - evalScript: ${output.requestGoal.deleteGoals()}
+ - evalScript: ${output.requestAccount.deleteAccounts([output.requestAccount.account.id])}
 
 tags:
     - simplifi_smoke
 
 ---
+- tapOn:
+    id: ${output.navigationMenu.refresh} # REQUIRED FOR API TRIGGERED EVENTS
 
+# CHOSE NO MONTHLY CONTRIBUTIONS
 - tapOn: ${output.navigationMenu.menuIcon}
 - tapOn: ${output.navigationMenu.savingsGoal}
 - runFlow: 
@@ -16,19 +29,25 @@ tags:
       target_date: 'No'
       monthly_contribution: 'No'
       goal_type: 'Custom'
-      
+      test_case_number: "C978821"
+      account: "ACCOUNT-C978821-${output.testId}"
+      random: ${output.testId}
+
+# FIND THE TEST MAKE SURE ITS CREATED WITHOUT MONTHLY CONTRIBUTIONS      
 - scrollUntilVisible:
     element:
-      text: "${output.randomName}"
+      text: "Goal-Test-C978821-${output.testId}"
     direction: DOWN
 - tapOn:
-    text: "${output.randomName}"
+    text: "Goal-Test-C978821-${output.testId}"
 
 - assertNotVisible:
     text: "Target "
+  
+# DELETE THE GOAL
 - runFlow: '../../pages/savingsGoalOperations/navigateBackToSavingsGoal.yml'
 - runFlow: 
     file: '../../pages/savingsGoalOperations/deleteGoal.yml'
     env:
-      goal_name: "${output.randomName}"
+      goal_name: "Goal-Test-C978821-${output.testId}"
 - runFlow: '../../pages/navigationMenu/navigateToDashboard.yml'

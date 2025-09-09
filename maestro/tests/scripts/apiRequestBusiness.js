@@ -38,9 +38,9 @@ output.requestBusiness ={
               return null; // Return null if no match is found
 
     },
-    createBusiness(name,industry,structure,color,address,email)
+    createBusiness(name,industry,structure,color,address,email,taxGroup)
         {
-       
+            taxGroup = taxGroup || null
             // console.log("NAME " + name)
             // console.log("INDUSTRY: " + industry)
             // console.log("STRUCTURE: " + structure)
@@ -69,7 +69,8 @@ output.requestBusiness ={
                          		"state":   address.state,
                          		"zipCode": address.zipCode
                          	},
-                         	"email": email
+                         	"email": email,
+                            "taxGroup": taxGroup
                          }
                     )
                 }

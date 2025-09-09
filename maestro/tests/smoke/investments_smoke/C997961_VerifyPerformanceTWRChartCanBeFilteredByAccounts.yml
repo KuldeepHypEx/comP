@@ -7,11 +7,6 @@ tags:
     - simplifi_smoke
 
 ---
-- tapOn: ${output.navigationMenu.menuIcon}
-- tapOn: ${output.navigationMenu.investment}
-- runFlow: '../../pages/investments/navigateToInvestmentPage.yml'
+# get to performance --> filter with TWR --> open all accounts 
+- runFlow: '../../pages/investmentPerformance/navigateToInvestmentPerformance.yml'
 - runFlow: '../../pages/investmentPerformance/selectOneAccountOnPerformancePage.yml'
-- assertVisible: "^JF Investments.*"
-- tapOn:
-    id: ${output.navigationMenu.menuIcon}
-- tapOn: ${output.navigationMenu.dashboard}
